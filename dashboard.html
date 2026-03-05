@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="video-lessons.html">Video Lessons</a></li>
+        <li><a href="practice-sets.html">Practice Sets</a></li>
+        <li><a href="courses.html">Courses</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="user-menu" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <div class="dashboard-header">
+        <div>
+          <h1>Welcome back, <span class="gradient-text" id="dashName">Student</span>!</h1>
+          <p>Here's your learning progress at a glance</p>
+        </div>
+        <a href="courses.html" class="btn btn-primary"><i class="fas fa-plus"></i> Browse Courses</a>
+      </div>
+
+      <!-- STATS CARDS -->
+      <div class="dash-stats">
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon"><i class="fas fa-play-circle"></i></div>
+          <div><span class="dash-stat-num" id="videosWatched">0</span><span class="dash-stat-label">Videos Watched</span></div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon"><i class="fas fa-pencil-alt"></i></div>
+          <div><span class="dash-stat-num" id="questionsAnswered">0</span><span class="dash-stat-label">Questions Answered</span></div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon"><i class="fas fa-star"></i></div>
+          <div><span class="dash-stat-num" id="currentScore">—</span><span class="dash-stat-label">Current Score</span></div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-icon"><i class="fas fa-book-open"></i></div>
+          <div><span class="dash-stat-num" id="enrolledCourses">0</span><span class="dash-stat-label">Enrolled Courses</span></div>
+        </div>
+      </div>
+
+      <!-- MY COURSES -->
+      <div class="section-header mt-24"><h2>My Courses</h2></div>
+      <div id="dashCourses" class="courses-grid">
+        <div class="empty-state">
+          <i class="fas fa-book-open"></i>
+          <p>You haven't joined any courses yet.</p>
+          <a href="courses.html" class="btn btn-primary btn-sm">Browse Courses</a>
+        </div>
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="section-header mt-24"><h2>Recent Activity</h2></div>
+      <div id="recentActivity" class="activity-list">
+        <div class="empty-state"><i class="fas fa-history"></i><p>No activity yet. Start learning!</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom"><p>&copy; 2026 SAT Prep Academy. All rights reserved. | <a href="index.html">Home</a></p></div>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

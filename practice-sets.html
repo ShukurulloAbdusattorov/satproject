@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Practice Sets – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="video-lessons.html">Video Lessons</a></li>
+        <li><a href="practice-sets.html" class="active">Practice Sets</a></li>
+        <li><a href="courses.html">Courses</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="auth-buttons" id="authButtons">
+          <a href="login.html" class="btn btn-outline">Log In</a>
+          <a href="login.html?signup=true" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Practice <span class="gradient-text">Sets</span></h1>
+      <p>Adaptive practice questions that target your weaknesses and build exam-day confidence</p>
+    </div>
+  </section>
+
+  <!-- PRACTICE GRID -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Choose a Practice Set</h2>
+        <p>Start with a topic-specific set or take a full-length timed practice test</p>
+      </div>
+      <div class="practice-grid" id="practiceGrid">
+
+        <div class="practice-card">
+          <div class="practice-icon math-bg"><i class="fas fa-superscript"></i></div>
+          <div class="practice-info">
+            <span class="video-tag math">Math</span>
+            <h3>Algebra Fundamentals</h3>
+            <p>20 questions · ~25 min</p>
+            <div class="difficulty easy">Easy</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startPractice('algebra')">Start</button>
+        </div>
+
+        <div class="practice-card">
+          <div class="practice-icon math-bg"><i class="fas fa-square-root-alt"></i></div>
+          <div class="practice-info">
+            <span class="video-tag math">Math</span>
+            <h3>Advanced Math</h3>
+            <p>25 questions · ~30 min</p>
+            <div class="difficulty medium">Medium</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startPractice('advanced-math')">Start</button>
+        </div>
+
+        <div class="practice-card">
+          <div class="practice-icon math-bg"><i class="fas fa-chart-bar"></i></div>
+          <div class="practice-info">
+            <span class="video-tag math">Math</span>
+            <h3>Data & Statistics</h3>
+            <p>20 questions · ~25 min</p>
+            <div class="difficulty medium">Medium</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startPractice('data-stats')">Start</button>
+        </div>
+
+        <div class="practice-card">
+          <div class="practice-icon math-bg"><i class="fas fa-draw-polygon"></i></div>
+          <div class="practice-info">
+            <span class="video-tag math">Math</span>
+            <h3>Geometry & Trig</h3>
+            <p>18 questions · ~22 min</p>
+            <div class="difficulty hard">Hard</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startPractice('geometry')">Start</button>
+        </div>
+
+        <div class="practice-card">
+          <div class="practice-icon reading-bg"><i class="fas fa-book-open"></i></div>
+          <div class="practice-info">
+            <span class="video-tag reading">Reading</span>
+            <h3>Reading Comprehension</h3>
+            <p>27 questions · ~32 min</p>
+            <div class="difficulty medium">Medium</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startPractice('reading')">Start</button>
+        </div>
+
+        <div class="practice-card">
+          <div class="practice-icon reading-bg"><i class="fas fa-spell-check"></i></div>
+          <div class="practice-info">
+            <span class="video-tag reading">Writing</span>
+            <h3>Grammar & Usage</h3>
+            <p>22 questions · ~25 min</p>
+            <div class="difficulty easy">Easy</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startPractice('grammar')">Start</button>
+        </div>
+
+        <div class="practice-card featured">
+          <div class="practice-icon full-bg"><i class="fas fa-clipboard-list"></i></div>
+          <div class="practice-info">
+            <span class="video-tag strategy">Full Test</span>
+            <h3>Full-Length Practice Test</h3>
+            <p>98 questions · ~2 hr 15 min</p>
+            <div class="difficulty hard">Timed</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startPractice('full-test')">Start</button>
+        </div>
+
+        <div class="practice-card">
+          <div class="practice-icon strategy-bg"><i class="fas fa-brain"></i></div>
+          <div class="practice-info">
+            <span class="video-tag strategy">Strategy</span>
+            <h3>Process of Elimination</h3>
+            <p>15 questions · ~18 min</p>
+            <div class="difficulty easy">Easy</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="startPractice('strategy')">Start</button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE MODAL -->
+  <div class="modal-overlay hidden" id="practiceModal">
+    <div class="modal practice-modal">
+      <button class="modal-close" onclick="closePractice()"><i class="fas fa-times"></i></button>
+      <div id="practiceContent"></div>
+    </div>
+  </div>
+
+  <!-- COMMENTS -->
+  <section class="section bg-alt">
+    <div class="container">
+      <div class="section-header"><h2>Discussion</h2><p>Ask questions about specific practice problems or share tips</p></div>
+      <div class="comments-section" id="practiceComments">
+        <div class="comment-form-card">
+          <div class="guest-prompt" id="practiceGuestPrompt">
+            <i class="fas fa-comment-dots"></i>
+            <p>Log in to join the discussion</p>
+            <a href="login.html" class="btn btn-primary btn-sm">Log In to Comment</a>
+          </div>
+          <form class="comment-form hidden" id="practiceCommentForm" onsubmit="submitComment(event,'practiceComments')">
+            <div class="comment-input-row">
+              <div class="commenter-avatar" id="practiceCommenterAvatar">U</div>
+              <textarea id="practiceCommentText" placeholder="Ask a question or share a tip…" rows="3" required></textarea>
+            </div>
+            <div class="comment-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+            </div>
+          </form>
+        </div>
+        <div class="comments-list" id="practiceCommentsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom"><p>&copy; 2026 SAT Prep Academy. All rights reserved. | <a href="index.html">Home</a></p></div>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/comments.js"></script>
+  <script src="js/practice.js"></script>
+  <script>loadComments('practiceComments');</script>
+</body>
+</html>

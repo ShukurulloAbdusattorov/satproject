@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Sign Up – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Google Sign-In -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="auth-page">
+  <div class="auth-wrapper">
+    <!-- Left Panel -->
+    <div class="auth-left">
+      <a href="index.html" class="nav-logo auth-logo">
+        <i class="fas fa-graduation-cap"></i>
+        <span>SAT Prep Academy</span>
+      </a>
+      <h1>Your SAT<br/><span class="gradient-text">Success Starts Here</span></h1>
+      <div class="auth-features">
+        <div class="auth-feat"><i class="fas fa-check-circle"></i><span>200+ Expert Video Lessons</span></div>
+        <div class="auth-feat"><i class="fas fa-check-circle"></i><span>1500+ Practice Questions</span></div>
+        <div class="auth-feat"><i class="fas fa-check-circle"></i><span>Personalized Score Tracking</span></div>
+        <div class="auth-feat"><i class="fas fa-check-circle"></i><span>Community Support 24/7</span></div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="auth-right">
+      <div class="theme-toggle-auth">
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+      </div>
+
+      <div class="auth-card">
+        <!-- Tab Switcher -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="loginTab" onclick="switchTab('login')">Log In</button>
+          <button class="auth-tab" id="signupTab" onclick="switchTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="loginForm">
+          <h2>Welcome back</h2>
+          <p class="auth-subtitle">Sign in to continue your SAT prep</p>
+
+          <!-- Google Sign-In Button -->
+          <button class="btn-google" id="googleLoginBtn" onclick="handleGoogleSignIn()">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+            Continue with Google
+          </button>
+
+          <div class="divider"><span>or</span></div>
+
+          <form id="loginEmailForm" onsubmit="handleEmailLogin(event)">
+            <div class="form-group">
+              <label for="loginEmail">Email Address</label>
+              <div class="input-wrap">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="loginEmail" placeholder="you@gmail.com" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <div class="input-wrap">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="loginPassword" placeholder="••••••••" required />
+                <button type="button" class="toggle-password" onclick="togglePassword('loginPassword')">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="checkbox-label">
+                <input type="checkbox" /> Remember me
+              </label>
+              <a href="#" class="forgot-link">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Log In</button>
+          </form>
+        </div>
+
+        <!-- Sign Up Form -->
+        <div id="signupForm" class="hidden">
+          <h2>Create account</h2>
+          <p class="auth-subtitle">Start your SAT journey today — it's free!</p>
+
+          <button class="btn-google" id="googleSignupBtn" onclick="handleGoogleSignIn()">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
+            Sign Up with Google
+          </button>
+
+          <div class="divider"><span>or</span></div>
+
+          <form id="signupEmailForm" onsubmit="handleEmailSignup(event)">
+            <div class="form-group">
+              <label for="signupName">Full Name</label>
+              <div class="input-wrap">
+                <i class="fas fa-user"></i>
+                <input type="text" id="signupName" placeholder="John Doe" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="signupEmail">Email Address</label>
+              <div class="input-wrap">
+                <i class="fas fa-envelope"></i>
+                <input type="email" id="signupEmail" placeholder="you@gmail.com" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="signupPassword">Password</label>
+              <div class="input-wrap">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="signupPassword" placeholder="Min. 8 characters" required minlength="8" />
+                <button type="button" class="toggle-password" onclick="togglePassword('signupPassword')">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="signupPasswordConfirm">Confirm Password</label>
+              <div class="input-wrap">
+                <i class="fas fa-lock"></i>
+                <input type="password" id="signupPasswordConfirm" placeholder="Repeat your password" required minlength="8" />
+              </div>
+            </div>
+            <label class="checkbox-label mb-12">
+              <input type="checkbox" required /> I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+            </label>
+            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+          </form>
+        </div>
+
+        <div id="authMessage" class="auth-message hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google One Tap -->
+  <div id="g_id_onload"
+    data-client_id="YOUR_GOOGLE_CLIENT_ID"
+    data-callback="handleGoogleCredential"
+    data-auto_prompt="false">
+  </div>
+
+  <script src="js/theme.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    // Check URL param for tab
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('signup') === 'true') switchTab('signup');
+  </script>
+</body>
+</html>

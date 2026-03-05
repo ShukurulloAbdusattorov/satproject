@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Lessons – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="video-lessons.html" class="active">Video Lessons</a></li>
+        <li><a href="practice-sets.html">Practice Sets</a></li>
+        <li><a href="courses.html">Courses</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="auth-buttons" id="authButtons">
+          <a href="login.html" class="btn btn-outline">Log In</a>
+          <a href="login.html?signup=true" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Video <span class="gradient-text">Lessons</span></h1>
+      <p>200+ expert-taught HD video lessons covering every SAT topic</p>
+    </div>
+  </section>
+
+  <!-- FILTER BAR -->
+  <section class="filter-section">
+    <div class="container">
+      <div class="filter-bar">
+        <div class="filter-search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="lessonSearch" placeholder="Search lessons…" oninput="filterLessons()" />
+        </div>
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-filter="all" onclick="filterByCategory(this,'all')">All</button>
+          <button class="filter-btn" data-filter="math" onclick="filterByCategory(this,'math')">Math</button>
+          <button class="filter-btn" data-filter="reading" onclick="filterByCategory(this,'reading')">Reading & Writing</button>
+          <button class="filter-btn" data-filter="strategy" onclick="filterByCategory(this,'strategy')">Strategy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO GRID -->
+  <section class="section">
+    <div class="container">
+      <div class="video-grid" id="videoGrid">
+
+        <!-- Math Videos -->
+        <div class="video-card" data-cat="math" data-title="Introduction to SAT Math">
+          <div class="video-thumb" onclick="openVideo('dQw4w9WgXcQ','Introduction to SAT Math')">
+            <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" alt="Intro to SAT Math" />
+            <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+            <span class="video-duration">12:34</span>
+          </div>
+          <div class="video-info">
+            <span class="video-tag math">Math</span>
+            <h3>Introduction to SAT Math</h3>
+            <p>Overview of the math section, question types, calculator policy, and pacing strategies.</p>
+            <div class="video-meta"><i class="fas fa-eye"></i> 12.4K views · <i class="fas fa-clock"></i> 12m 34s</div>
+          </div>
+        </div>
+
+        <div class="video-card" data-cat="math" data-title="Linear Equations & Inequalities">
+          <div class="video-thumb" onclick="openVideo('2ZzuZvz33X0','Linear Equations & Inequalities')">
+            <img src="https://img.youtube.com/vi/2ZzuZvz33X0/mqdefault.jpg" alt="Linear Equations" />
+            <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+            <span class="video-duration">18:22</span>
+          </div>
+          <div class="video-info">
+            <span class="video-tag math">Math</span>
+            <h3>Linear Equations & Inequalities</h3>
+            <p>Solve single and multi-step linear equations. Graphing on the number line and coordinate plane.</p>
+            <div class="video-meta"><i class="fas fa-eye"></i> 9.1K views · <i class="fas fa-clock"></i> 18m 22s</div>
+          </div>
+        </div>
+
+        <div class="video-card" data-cat="math" data-title="Quadratic Equations">
+          <div class="video-thumb" onclick="openVideo('IWigvJcCAJ0','Quadratic Equations')">
+            <img src="https://img.youtube.com/vi/IWigvJcCAJ0/mqdefault.jpg" alt="Quadratics" />
+            <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+            <span class="video-duration">22:05</span>
+          </div>
+          <div class="video-info">
+            <span class="video-tag math">Math</span>
+            <h3>Quadratic Equations</h3>
+            <p>Factoring, completing the square, and the quadratic formula. SAT-specific tips and shortcuts.</p>
+            <div class="video-meta"><i class="fas fa-eye"></i> 8.7K views · <i class="fas fa-clock"></i> 22m 05s</div>
+          </div>
+        </div>
+
+        <div class="video-card" data-cat="math" data-title="Data Analysis & Statistics">
+          <div class="video-thumb" onclick="openVideo('uhxtUt_-GyM','Data Analysis & Statistics')">
+            <img src="https://img.youtube.com/vi/uhxtUt_-GyM/mqdefault.jpg" alt="Data Analysis" />
+            <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+            <span class="video-duration">15:48</span>
+          </div>
+          <div class="video-info">
+            <span class="video-tag math">Math</span>
+            <h3>Data Analysis & Statistics</h3>
+            <p>Mean, median, mode, scatterplots, and interpreting graphs. High-yield SAT problem types.</p>
+            <div class="video-meta"><i class="fas fa-eye"></i> 7.3K views · <i class="fas fa-clock"></i> 15m 48s</div>
+          </div>
+        </div>
+
+        <!-- Reading & Writing -->
+        <div class="video-card" data-cat="reading" data-title="Reading Comprehension Strategies">
+          <div class="video-thumb" onclick="openVideo('ysz5S6PUM-U','Reading Comprehension Strategies')">
+            <img src="https://img.youtube.com/vi/ysz5S6PUM-U/mqdefault.jpg" alt="Reading" />
+            <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+            <span class="video-duration">20:11</span>
+          </div>
+          <div class="video-info">
+            <span class="video-tag reading">Reading</span>
+            <h3>Reading Comprehension Strategies</h3>
+            <p>Active reading techniques, finding evidence, and answering inference questions efficiently.</p>
+            <div class="video-meta"><i class="fas fa-eye"></i> 11.2K views · <i class="fas fa-clock"></i> 20m 11s</div>
+          </div>
+        </div>
+
+        <div class="video-card" data-cat="reading" data-title="Vocabulary in Context">
+          <div class="video-thumb" onclick="openVideo('A3oIiH7BLmg','Vocabulary in Context')">
+            <img src="https://img.youtube.com/vi/A3oIiH7BLmg/mqdefault.jpg" alt="Vocabulary" />
+            <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+            <span class="video-duration">14:30</span>
+          </div>
+          <div class="video-info">
+            <span class="video-tag reading">Reading</span>
+            <h3>Vocabulary in Context</h3>
+            <p>How to determine word meaning from context clues. Top 100 SAT vocab words explained.</p>
+            <div class="video-meta"><i class="fas fa-eye"></i> 6.8K views · <i class="fas fa-clock"></i> 14m 30s</div>
+          </div>
+        </div>
+
+        <div class="video-card" data-cat="reading" data-title="Grammar & Punctuation Rules">
+          <div class="video-thumb" onclick="openVideo('yDiNst4HYKE','Grammar & Punctuation Rules')">
+            <img src="https://img.youtube.com/vi/yDiNst4HYKE/mqdefault.jpg" alt="Grammar" />
+            <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+            <span class="video-duration">17:55</span>
+          </div>
+          <div class="video-info">
+            <span class="video-tag reading">Reading</span>
+            <h3>Grammar & Punctuation Rules</h3>
+            <p>Subject-verb agreement, commas, semicolons, and the most tested grammar rules on the SAT.</p>
+            <div class="video-meta"><i class="fas fa-eye"></i> 9.4K views · <i class="fas fa-clock"></i> 17m 55s</div>
+          </div>
+        </div>
+
+        <!-- Strategy -->
+        <div class="video-card" data-cat="strategy" data-title="SAT Test-Taking Strategies">
+          <div class="video-thumb" onclick="openVideo('zHHHFqpF3iY','SAT Test-Taking Strategies')">
+            <img src="https://img.youtube.com/vi/zHHHFqpF3iY/mqdefault.jpg" alt="Strategy" />
+            <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+            <span class="video-duration">25:00</span>
+          </div>
+          <div class="video-info">
+            <span class="video-tag strategy">Strategy</span>
+            <h3>SAT Test-Taking Strategies</h3>
+            <p>Time management, process of elimination, and how to approach tricky questions on test day.</p>
+            <div class="video-meta"><i class="fas fa-eye"></i> 15.6K views · <i class="fas fa-clock"></i> 25m 00s</div>
+          </div>
+        </div>
+
+      </div>
+      <p class="no-results hidden" id="noResults">No lessons match your search.</p>
+    </div>
+  </section>
+
+  <!-- VIDEO MODAL -->
+  <div class="modal-overlay hidden" id="videoModal">
+    <div class="modal video-modal">
+      <button class="modal-close" onclick="closeVideo()"><i class="fas fa-times"></i></button>
+      <h3 id="videoModalTitle"></h3>
+      <div class="video-embed">
+        <iframe id="videoIframe" src="" frameborder="0" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+      <!-- Per-video comments -->
+      <div class="comments-section mt-24" id="videoComments">
+        <h4>Comments</h4>
+        <div class="comment-form-card" id="videoCommentFormArea">
+          <div class="guest-prompt" id="videoGuestPrompt">
+            <i class="fas fa-comment-dots"></i>
+            <p>Log in to comment</p>
+            <a href="login.html" class="btn btn-primary btn-sm">Log In</a>
+          </div>
+          <form class="comment-form hidden" id="videoCommentForm" onsubmit="submitComment(event,'videoComments')">
+            <div class="comment-input-row">
+              <div class="commenter-avatar" id="videoCommenterAvatar">U</div>
+              <textarea id="videoCommentText" placeholder="Leave a comment…" rows="2" required></textarea>
+            </div>
+            <div class="comment-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Post</button>
+            </div>
+          </form>
+        </div>
+        <div class="comments-list" id="videoCommentsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom"><p>&copy; 2026 SAT Prep Academy. All rights reserved. | <a href="index.html">Home</a></p></div>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/comments.js"></script>
+  <script src="js/video-lessons.js"></script>
+</body>
+</html>

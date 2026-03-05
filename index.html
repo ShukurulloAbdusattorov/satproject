@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <i class="fas fa-graduation-cap"></i>
+        <span>SAT Prep Academy</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="video-lessons.html">Video Lessons</a></li>
+        <li><a href="practice-sets.html">Practice Sets</a></li>
+        <li><a href="courses.html">Courses</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">
+          <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+        <div class="auth-buttons" id="authButtons">
+          <a href="login.html" class="btn btn-outline">Log In</a>
+          <a href="login.html?signup=true" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content">
+      <span class="hero-badge"><i class="fas fa-star"></i> #1 SAT Prep Platform</span>
+      <h1>Ace the SAT with <span class="gradient-text">Confidence</span></h1>
+      <p>Comprehensive video lessons, adaptive practice sets, and expert-guided courses designed to maximize your SAT score.</p>
+      <div class="hero-buttons">
+        <a href="login.html?signup=true" class="btn btn-primary btn-lg">Get Started Free</a>
+        <a href="overview.html" class="btn btn-outline btn-lg">Learn More</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <span class="stat-number">50K+</span>
+          <span class="stat-label">Students</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">200+</span>
+          <span class="stat-label">Video Lessons</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">1500+</span>
+          <span class="stat-label">Practice Questions</span>
+        </div>
+        <div class="stat">
+          <span class="stat-number">+150</span>
+          <span class="stat-label">Avg Score Boost</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-image">
+      <div class="hero-card floating">
+        <i class="fas fa-chart-line"></i>
+        <div>
+          <strong>Score Tracker</strong>
+          <span>1200 → 1520</span>
+        </div>
+      </div>
+      <div class="score-circle">
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="var(--border)" stroke-width="8"/>
+          <circle cx="60" cy="60" r="54" fill="none" stroke="var(--primary)" stroke-width="8"
+            stroke-dasharray="254" stroke-dashoffset="50" stroke-linecap="round"
+            transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="score-text">
+          <span class="score-num">1520</span>
+          <span class="score-label">Target Score</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Everything You Need to Succeed</h2>
+        <p>Our platform covers every aspect of the SAT with expertly crafted content</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-play-circle"></i></div>
+          <h3>Video Lessons</h3>
+          <p>200+ HD video lessons taught by expert tutors covering all SAT topics from reading to math.</p>
+          <a href="video-lessons.html" class="feature-link">Explore Lessons <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-pencil-alt"></i></div>
+          <h3>Practice Sets</h3>
+          <p>Adaptive practice questions that target your weaknesses and build exam-day confidence.</p>
+          <a href="practice-sets.html" class="feature-link">Start Practicing <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-book-open"></i></div>
+          <h3>Full Courses</h3>
+          <p>Structured learning paths with video, practice, and quizzes — all in one guided course.</p>
+          <a href="courses.html" class="feature-link">Browse Courses <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon"><i class="fas fa-comments"></i></div>
+          <h3>Community</h3>
+          <p>Ask questions, share tips, and learn from thousands of students in our comment sections.</p>
+          <a href="overview.html" class="feature-link">Join Community <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials section bg-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>What Students Say</h2>
+        <p>Real results from real SAT Prep Academy students</p>
+      </div>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+          <p>"I went from a 1100 to a 1450 in just 3 months. The video lessons and practice sets are incredibly effective!"</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">JD</div>
+            <div><strong>Jake D.</strong><span>Score: 1100 → 1450</span></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+          <p>"The structured courses helped me stay consistent. I love how you can track your progress in real time."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">SM</div>
+            <div><strong>Sarah M.</strong><span>Score: 1200 → 1520</span></div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+          <p>"Best free SAT prep resource out there. The comment sections let you get help from other students instantly."</p>
+          <div class="testimonial-author">
+            <div class="author-avatar">AR</div>
+            <div><strong>Alex R.</strong><span>Score: 1050 → 1380</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section section">
+    <div class="container">
+      <div class="cta-box">
+        <h2>Ready to Boost Your SAT Score?</h2>
+        <p>Join 50,000+ students who have already improved their scores with SAT Prep Academy.</p>
+        <a href="login.html?signup=true" class="btn btn-primary btn-lg">Start Learning for Free</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+          <p>The most comprehensive SAT prep platform, built to help every student reach their target score.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="overview.html">Overview</a></li>
+            <li><a href="video-lessons.html">Video Lessons</a></li>
+            <li><a href="practice-sets.html">Practice Sets</a></li>
+            <li><a href="courses.html">Courses</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Account</h4>
+          <ul>
+            <li><a href="login.html">Log In</a></li>
+            <li><a href="login.html?signup=true">Sign Up</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Connect</h4>
+          <div class="social-links">
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+            <a href="#"><i class="fab fa-discord"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 SAT Prep Academy. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+</body>
+</html>

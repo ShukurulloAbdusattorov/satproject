@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overview – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html" class="active">Overview</a></li>
+        <li><a href="video-lessons.html">Video Lessons</a></li>
+        <li><a href="practice-sets.html">Practice Sets</a></li>
+        <li><a href="courses.html">Courses</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="auth-buttons" id="authButtons">
+          <a href="login.html" class="btn btn-outline">Log In</a>
+          <a href="login.html?signup=true" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <section class="page-hero">
+    <div class="container">
+      <h1>Platform <span class="gradient-text">Overview</span></h1>
+      <p>Everything you need to know about SAT Prep Academy and how to reach your target score</p>
+    </div>
+  </section>
+
+  <!-- SAT OVERVIEW -->
+  <section class="section">
+    <div class="container">
+      <div class="overview-intro split-layout">
+        <div>
+          <h2>What Is the SAT?</h2>
+          <p>The SAT is a standardized test widely used for college admissions in the United States. It evaluates your skills in Reading & Writing and Math — two areas that colleges use to compare applicants from different backgrounds.</p>
+          <ul class="check-list">
+            <li><i class="fas fa-check-circle"></i> Total score: 400–1600</li>
+            <li><i class="fas fa-check-circle"></i> Two sections: Reading/Writing & Math</li>
+            <li><i class="fas fa-check-circle"></i> Duration: ~2 hours 14 minutes</li>
+            <li><i class="fas fa-check-circle"></i> Digital adaptive format</li>
+          </ul>
+        </div>
+        <div class="overview-score-table">
+          <h3>Score Breakdown</h3>
+          <div class="score-table">
+            <div class="score-row"><span>Reading & Writing</span><span>200–800</span></div>
+            <div class="score-row"><span>Math</span><span>200–800</span></div>
+            <div class="score-row total"><span>Total</span><span>400–1600</span></div>
+          </div>
+          <div class="score-benchmarks">
+            <div class="benchmark"><div class="bar" style="width:45%;background:var(--danger)"></div><span>Below Average (&lt;1010)</span></div>
+            <div class="benchmark"><div class="bar" style="width:65%;background:var(--warning)"></div><span>Average (1010–1200)</span></div>
+            <div class="benchmark"><div class="bar" style="width:85%;background:var(--success)"></div><span>Good (1200–1400)</span></div>
+            <div class="benchmark"><div class="bar" style="width:100%;background:var(--primary)"></div><span>Excellent (1400+)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section bg-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2>How SAT Prep Academy Works</h2>
+        <p>A simple, proven process to get you from where you are to where you want to be</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <h3>Diagnostic Test</h3>
+          <p>Take a free diagnostic to identify your strengths and areas that need improvement.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <h3>Choose a Course</h3>
+          <p>Select from our curated courses aligned with your target score and learning style.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <h3>Watch & Practice</h3>
+          <p>Watch expert video lessons and complete adaptive practice sets to reinforce concepts.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">04</div>
+          <h3>Track Progress</h3>
+          <p>Monitor your improvement with our detailed analytics dashboard and score tracker.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CURRICULUM -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Full SAT Curriculum</h2>
+        <p>We cover every topic tested on the digital SAT</p>
+      </div>
+      <div class="curriculum-grid">
+        <div class="curriculum-card">
+          <div class="curr-header"><i class="fas fa-book-reader"></i><h3>Reading & Writing</h3></div>
+          <ul>
+            <li>Information & Ideas</li>
+            <li>Craft & Structure</li>
+            <li>Expression of Ideas</li>
+            <li>Standard English Conventions</li>
+            <li>Evidence-based Reading</li>
+            <li>Vocabulary in Context</li>
+          </ul>
+        </div>
+        <div class="curriculum-card">
+          <div class="curr-header"><i class="fas fa-calculator"></i><h3>Math</h3></div>
+          <ul>
+            <li>Algebra (Linear Equations)</li>
+            <li>Advanced Math (Quadratics, Polynomials)</li>
+            <li>Problem Solving & Data Analysis</li>
+            <li>Geometry & Trigonometry</li>
+            <li>Statistics & Probability</li>
+            <li>Calculator & No-Calculator Strategies</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMMENTS -->
+  <section class="section bg-alt">
+    <div class="container">
+      <div class="section-header"><h2>Community Discussion</h2><p>Share your experience, ask questions, and help fellow students</p></div>
+      <div class="comments-section" id="overviewComments">
+        <div class="comment-form-card" id="commentFormArea">
+          <div class="guest-prompt" id="guestPrompt">
+            <i class="fas fa-comment-dots"></i>
+            <p>Log in to join the discussion</p>
+            <a href="login.html" class="btn btn-primary btn-sm">Log In to Comment</a>
+          </div>
+          <form class="comment-form hidden" id="commentForm" onsubmit="submitComment(event,'overviewComments')">
+            <div class="comment-input-row">
+              <div class="commenter-avatar" id="commenterAvatar">U</div>
+              <textarea id="commentText" placeholder="Share your thoughts, ask a question…" rows="3" required></textarea>
+            </div>
+            <div class="comment-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+            </div>
+          </form>
+        </div>
+        <div class="comments-list" id="overviewCommentsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom"><p>&copy; 2026 SAT Prep Academy. All rights reserved. | <a href="index.html">Home</a></p></div>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/comments.js"></script>
+  <script>loadComments('overviewComments');</script>
+</body>
+</html>
