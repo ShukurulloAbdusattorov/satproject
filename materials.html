@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Books & Materials – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    /* ── Material Cards ─────────────────────────────────────── */
+    .materials-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;margin-top:1.5rem}
+    .material-card{background:var(--bg-card);border:1px solid var(--border);border-radius:1rem;overflow:hidden;transition:transform .2s,box-shadow .2s}
+    .material-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+    .material-cover{width:100%;height:200px;object-fit:cover;background:var(--bg-alt);display:flex;align-items:center;justify-content:center}
+    .material-cover i{font-size:4rem;color:var(--primary)}
+    .material-body{padding:1.25rem}
+    .material-body h3{margin:0 0 .25rem;font-size:1.1rem;color:var(--text)}
+    .material-body .author{font-size:.85rem;color:var(--text-secondary);margin-bottom:.5rem}
+    .material-body p{font-size:.9rem;color:var(--text-secondary);margin-bottom:1rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .material-badges{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+    .material-badge{font-size:.7rem;padding:.2rem .6rem;border-radius:999px;font-weight:600;text-transform:uppercase}
+    .material-badge.book{background:#dbeafe;color:#1d4ed8}
+    .material-badge.study_guide{background:#fef3c7;color:#92400e}
+    .material-badge.math{background:#d1fae5;color:#065f46}
+    .material-badge.reading{background:#ede9fe;color:#5b21b6}
+    .material-badge.general{background:#f3f4f6;color:#374151}
+
+    /* ── Filter Bar ─────────────────────────────────────────── */
+    .filter-bar{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem}
+    .filter-bar select{padding:.5rem 1rem;border-radius:.5rem;border:1px solid var(--border);background:var(--bg-card);color:var(--text);font-size:.9rem}
+
+    /* ── Reader Overlay ─────────────────────────────────────── */
+    .reader-overlay{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);display:none;flex-direction:column}
+    .reader-overlay.active{display:flex}
+    .reader-header{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.5rem;background:var(--bg-card);border-bottom:1px solid var(--border)}
+    .reader-header h3{margin:0;font-size:1rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .reader-close{background:var(--primary);color:#fff;border:none;padding:.5rem 1.25rem;border-radius:.5rem;cursor:pointer;font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:.4rem}
+    .reader-close:hover{opacity:.9}
+    .reader-body{flex:1;overflow:hidden}
+    .reader-body iframe{width:100%;height:100%;border:none}
+    .reader-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#ccc;gap:1rem}
+    .reader-placeholder i{font-size:4rem}
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="video-lessons.html">Video Lessons</a></li>
+        <li><a href="practice-sets.html">Practice Sets</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="materials.html" class="active">Materials</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="auth-buttons" id="authButtons">
+          <a href="login.html" class="btn btn-outline">Log In</a>
+          <a href="login.html?signup=true" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <a href="profile.html" class="btn btn-outline btn-sm"><i class="fas fa-user"></i></a>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Books & <span class="gradient-text">Study Materials</span></h1>
+      <p>Top-rated SAT prep books, strategy guides, and reference sheets — read them right here</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="filter-bar">
+        <select id="filterCategory" onchange="applyFilters()">
+          <option value="all">All Types</option>
+          <option value="book">Books</option>
+          <option value="study_guide">Study Guides</option>
+        </select>
+        <select id="filterSubject" onchange="applyFilters()">
+          <option value="all">All Subjects</option>
+          <option value="math">Math</option>
+          <option value="reading">Reading & Writing</option>
+          <option value="general">General</option>
+        </select>
+      </div>
+      <div class="materials-grid" id="materialsGrid">
+        <p style="color:var(--text-secondary)">Loading materials...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reader Overlay -->
+  <div class="reader-overlay" id="readerOverlay">
+    <div class="reader-header">
+      <h3 id="readerTitle">Book Title</h3>
+      <button class="reader-close" onclick="closeReader()"><i class="fas fa-times"></i> Close</button>
+    </div>
+    <div class="reader-body" id="readerBody">
+      <div class="reader-placeholder">
+        <i class="fas fa-book-open"></i>
+        <p>Select a book to start reading</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom"><p>&copy; 2026 SAT Prep Academy. All rights reserved. | <a href="index.html">Home</a></p></div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    let allMaterials = [];
+
+    async function loadMaterials() {
+      try {
+        const res = await api.get('/api/materials');
+        allMaterials = res.materials || res;
+        applyFilters();
+      } catch (e) {
+        document.getElementById('materialsGrid').innerHTML =
+          '<p style="color:var(--text-secondary)">Could not load materials.</p>';
+      }
+    }
+
+    function applyFilters() {
+      const cat = document.getElementById('filterCategory').value;
+      const sub = document.getElementById('filterSubject').value;
+      let filtered = allMaterials;
+      if (cat !== 'all') filtered = filtered.filter(m => m.category === cat);
+      if (sub !== 'all') filtered = filtered.filter(m => m.subject === sub);
+      renderMaterials(filtered);
+    }
+
+    function renderMaterials(list) {
+      const grid = document.getElementById('materialsGrid');
+      if (!list.length) { grid.innerHTML = '<p style="color:var(--text-secondary)">No materials found matching your filters.</p>'; return; }
+      grid.innerHTML = list.map(m => `
+        <div class="material-card">
+          <div class="material-cover"><i class="fas ${m.category === 'book' ? 'fa-book' : 'fa-file-alt'}"></i></div>
+          <div class="material-body">
+            <h3>${esc(m.title)}</h3>
+            <div class="author">by ${esc(m.author)}</div>
+            <div class="material-badges">
+              <span class="material-badge ${m.category}">${m.category === 'book' ? 'Book' : 'Study Guide'}</span>
+              <span class="material-badge ${m.subject}">${m.subject === 'reading' ? 'Reading & Writing' : m.subject.charAt(0).toUpperCase() + m.subject.slice(1)}</span>
+            </div>
+            <p>${esc(m.description)}</p>
+            <button class="btn btn-primary btn-sm" onclick="openReader('${esc(m.id)}')"><i class="fas fa-eye"></i> Read</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openReader(materialId) {
+      const m = allMaterials.find(x => x.id === materialId);
+      if (!m) return;
+      const overlay = document.getElementById('readerOverlay');
+      document.getElementById('readerTitle').textContent = m.title;
+      const body = document.getElementById('readerBody');
+      if (m.file_url) {
+        body.innerHTML = '<iframe src="' + encodeURI(m.file_url) + '" allowfullscreen></iframe>';
+      } else {
+        body.innerHTML = `
+          <div class="reader-placeholder">
+            <i class="fas fa-book-open"></i>
+            <p>This material does not have a viewable file yet.<br>Check back soon!</p>
+          </div>`;
+      }
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeReader() {
+      const overlay = document.getElementById('readerOverlay');
+      overlay.classList.remove('active');
+      document.getElementById('readerBody').innerHTML = '';
+      document.body.style.overflow = '';
+    }
+
+    // Close reader on Escape key
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReader(); });
+
+    function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+    loadMaterials();
+  </script>
+</body>
+</html>

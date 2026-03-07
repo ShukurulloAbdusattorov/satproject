@@ -1,26 +1,35 @@
-// ── DATABASE SETUP — PostgreSQL (production) ──────────────────
-// Uses pg connection pool. Set DATABASE_URL in .env for production.
-// For local dev without PostgreSQL, use DATABASE_URL=sqlite (falls back to better-sqlite3).
+// ── DATABASE SETUP — PostgreSQL (production) / pg-mem (local dev) ─
+// Production: set DATABASE_URL in .env or Railway/Render environment.
+// Local dev:  leave DATABASE_URL unset → uses pg-mem (in-memory, zero install).
 
 require('dotenv').config();
-const { Pool } = require('pg');
 const bcrypt   = require('bcryptjs');
 const { v4: uuidv4 } = require('uuid');
 
-// ── Connection pool (handles thousands of concurrent requests) ─
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  max: 20,                  // max 20 simultaneous DB connections
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
-  ssl: process.env.DATABASE_URL && process.env.DATABASE_URL.includes('sslmode=disable')
-    ? false
-    : process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
-});
+// ── Choose pool: real PostgreSQL or in-memory pg-mem ───────────
+let pool;
+const isRealDb = process.env.DATABASE_URL && !process.env.DATABASE_URL.startsWith('pg-mem');
 
-pool.on('error', (err) => {
-  console.error('[DB] Unexpected pool error:', err.message);
-});
+if (isRealDb) {
+  const { Pool } = require('pg');
+  pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 20,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
+    ssl: process.env.DATABASE_URL.includes('sslmode=disable')
+      ? false
+      : process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+  });
+  pool.on('error', (err) => console.error('[DB] Pool error:', err.message));
+  console.log('[DB] Using PostgreSQL:', process.env.DATABASE_URL.replace(/:\/\/.*@/, '://***@'));
+} else {
+  const { newDb } = require('pg-mem');
+  const memDb = newDb();
+  const { Pool } = memDb.adapters.createPg();
+  pool = new Pool();
+  console.log('[DB] Using pg-mem (in-memory) — data resets on restart. Set DATABASE_URL for persistence.');
+}
 
 // ── Thin db wrapper — same interface used across all routes ────
 const db = {
@@ -149,6 +158,21 @@ async function setupDatabase() {
     );
     CREATE INDEX IF NOT EXISTS idx_notif_user   ON notifications(user_id);
     CREATE INDEX IF NOT EXISTS idx_notif_unread ON notifications(user_id, is_read);
+
+    -- ── MATERIALS (books, study guides, etc.) ────────────────────
+    CREATE TABLE IF NOT EXISTS materials (
+      id          TEXT    PRIMARY KEY,
+      title       TEXT    NOT NULL,
+      author      TEXT    NOT NULL DEFAULT '',
+      description TEXT    NOT NULL DEFAULT '',
+      category    TEXT    NOT NULL DEFAULT 'book',
+      subject     TEXT    NOT NULL DEFAULT 'general',
+      cover_url   TEXT    NOT NULL DEFAULT '',
+      file_url    TEXT    NOT NULL DEFAULT '',
+      is_published BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at  BIGINT  NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW())
+    );
+    CREATE INDEX IF NOT EXISTS idx_materials_cat ON materials(category);
   `);
 
   // ── Seed admin ────────────────────────────────────────────────
@@ -186,6 +210,28 @@ async function setupDatabase() {
       );
     }
     console.log('✓ Default courses seeded.');
+  }
+
+  // ── Seed materials ────────────────────────────────────────────
+  const { count: matCount } = await db.get(`SELECT COUNT(*) as count FROM materials`);
+  if (parseInt(matCount) === 0) {
+    const materials = [
+      { title: 'The Complete Guide to SAT Reading', author: 'Erica Meltzer', category: 'book', subject: 'reading', description: 'The definitive guide to SAT reading comprehension with detailed strategies and practice passages.' },
+      { title: 'The Ultimate Guide to SAT Grammar', author: 'Erica Meltzer', category: 'book', subject: 'reading', description: 'Comprehensive grammar and writing guide for the SAT Writing and Language section.' },
+      { title: 'The Panda Math SAT Book', author: 'Panda Math', category: 'book', subject: 'math', description: 'Focused SAT math preparation with progressive difficulty levels and real exam-style problems.' },
+      { title: 'Acing the New SAT Math', author: 'SAT Math Academy', category: 'book', subject: 'math', description: 'Advanced math strategies and problem-solving techniques for the digital SAT math section.' },
+      { title: 'Philadelphia Math Practice Book', author: 'Philadelphia SAT Prep', category: 'book', subject: 'math', description: 'Extensive practice problems organized by topic with step-by-step solutions for SAT math.' },
+      { title: 'SAT Math Formula Sheet', author: 'SAT Prep Academy', category: 'study_guide', subject: 'math', description: 'Quick reference sheet with all essential formulas and concepts tested on the SAT.' },
+      { title: 'SAT Reading Strategy Guide', author: 'SAT Prep Academy', category: 'study_guide', subject: 'reading', description: 'Condensed strategy guide covering passage types, question approaches, and time management.' },
+      { title: 'SAT Vocabulary Master List', author: 'SAT Prep Academy', category: 'study_guide', subject: 'reading', description: 'Top 500 high-frequency SAT vocabulary words with definitions, examples, and practice.' },
+    ];
+    for (const m of materials) {
+      await db.run(
+        `INSERT INTO materials (id, title, author, description, category, subject) VALUES ($1,$2,$3,$4,$5,$6)`,
+        [uuidv4(), m.title, m.author, m.description, m.category, m.subject]
+      );
+    }
+    console.log('✓ Default materials seeded.');
   }
 }
 

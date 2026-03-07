@@ -30,6 +30,8 @@ const adminRoutes         = require('./routes/admin');
 const coursesRoutes       = require('./routes/courses');
 const paymentsRoutes      = require('./routes/payments');
 const notificationsRoutes = require('./routes/notifications');
+const materialsRoutes     = require('./routes/materials');
+const profileRoutes       = require('./routes/profile');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -41,13 +43,14 @@ app.use(compression());
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc:  ["'self'", "'unsafe-inline'", 'https://js.stripe.com', 'https://www.youtube.com'],
-      frameSrc:   ["'self'", 'https://js.stripe.com', 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
-      imgSrc:     ["'self'", 'data:', 'https:', 'blob:'],
-      connectSrc: ["'self'", 'https://api.stripe.com'],
-      styleSrc:   ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-      fontSrc:    ["'self'", 'https://fonts.gstatic.com'],
+      defaultSrc:    ["'self'"],
+      scriptSrc:     ["'self'", "'unsafe-inline'", 'https://js.stripe.com', 'https://www.youtube.com'],
+      scriptSrcAttr: ["'unsafe-inline'"],   // allow onclick/onsubmit handlers
+      frameSrc:      ["'self'", 'https://js.stripe.com', 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
+      imgSrc:        ["'self'", 'data:', 'https:', 'blob:'],
+      connectSrc:    ["'self'", 'https://api.stripe.com'],
+      styleSrc:      ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
+      fontSrc:       ["'self'", 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
     },
   },
   crossOriginEmbedderPolicy: false,
@@ -87,6 +90,8 @@ app.use('/api/admin',         adminRoutes);
 app.use('/api/courses',       coursesRoutes);
 app.use('/api/payments',      paymentsRoutes);
 app.use('/api/notifications', notificationsRoutes);
+app.use('/api/materials',     materialsRoutes);
+app.use('/api/profile',       profileRoutes);
 
 // ── Health check ─────────────────────────────────────────────
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', ts: Date.now() }));

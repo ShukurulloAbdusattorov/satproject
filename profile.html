@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .profile-layout{display:grid;grid-template-columns:260px 1fr;gap:2rem;margin-top:1.5rem}
+    @media(max-width:768px){.profile-layout{grid-template-columns:1fr}}
+    .profile-sidebar{background:var(--bg-card);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;text-align:center;height:fit-content}
+    .profile-avatar{width:80px;height:80px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;margin:0 auto 1rem}
+    .profile-sidebar h3{margin:0 0 .25rem;color:var(--text)}
+    .profile-sidebar p{font-size:.85rem;color:var(--text-secondary);margin:0 0 1rem}
+    .profile-nav{list-style:none;padding:0;margin:0;text-align:left}
+    .profile-nav li{margin:0}
+    .profile-nav a{display:flex;align-items:center;gap:.6rem;padding:.65rem .75rem;border-radius:.5rem;color:var(--text);text-decoration:none;font-size:.9rem;transition:background .15s}
+    .profile-nav a:hover,.profile-nav a.active{background:var(--bg-alt);color:var(--primary);font-weight:600}
+    .profile-nav a i{width:18px;text-align:center}
+
+    .profile-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:1rem;padding:2rem}
+    .profile-panel h2{margin:0 0 1.5rem;font-size:1.3rem;color:var(--text)}
+    .profile-panel .hidden{display:none}
+
+    .form-row{margin-bottom:1.25rem}
+    .form-row label{display:block;font-size:.85rem;font-weight:600;color:var(--text);margin-bottom:.35rem}
+    .form-row input{width:100%;padding:.6rem .9rem;border:1px solid var(--border);border-radius:.5rem;font-size:.9rem;background:var(--bg-alt);color:var(--text)}
+    .form-row input:focus{outline:none;border-color:var(--primary)}
+    .form-row input[readonly]{opacity:.6;cursor:not-allowed}
+
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;padding:.75rem 1.5rem;border-radius:.5rem;color:#fff;font-size:.9rem;font-weight:600;z-index:9999;transform:translateY(100px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.success{background:#059669}
+    .toast.error{background:#dc2626}
+
+    .activity-list{list-style:none;padding:0;margin:0}
+    .activity-list li{display:flex;align-items:center;gap:1rem;padding:.85rem 0;border-bottom:1px solid var(--border)}
+    .activity-list li:last-child{border-bottom:none}
+    .activity-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+    .activity-icon.course{background:#dbeafe;color:#1d4ed8}
+    .activity-icon.payment{background:#d1fae5;color:#065f46}
+    .activity-details{flex:1}
+    .activity-details strong{display:block;font-size:.9rem;color:var(--text)}
+    .activity-details span{font-size:.8rem;color:var(--text-secondary)}
+
+    .stat-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:1rem;margin-bottom:1.5rem}
+    .stat-card{background:var(--bg-alt);border-radius:.75rem;padding:1rem;text-align:center}
+    .stat-card .num{font-size:1.5rem;font-weight:700;color:var(--primary)}
+    .stat-card .label{font-size:.8rem;color:var(--text-secondary)}
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="video-lessons.html">Video Lessons</a></li>
+        <li><a href="practice-sets.html">Practice Sets</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="materials.html">Materials</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="auth-buttons" id="authButtons">
+          <a href="login.html" class="btn btn-outline">Log In</a>
+          <a href="login.html?signup=true" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <a href="profile.html" class="btn btn-outline btn-sm"><i class="fas fa-user"></i></a>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>My <span class="gradient-text">Profile</span></h1>
+      <p>Manage your account, settings, and view your activity</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="profile-layout">
+        <!-- Sidebar -->
+        <div class="profile-sidebar">
+          <div class="profile-avatar" id="profileAvatar">U</div>
+          <h3 id="profileName">User</h3>
+          <p id="profileEmail">user@example.com</p>
+          <ul class="profile-nav">
+            <li><a href="#" class="active" data-tab="details" onclick="switchTab(event,'details')"><i class="fas fa-user"></i> Personal Details</a></li>
+            <li><a href="#" data-tab="settings" onclick="switchTab(event,'settings')"><i class="fas fa-cog"></i> Settings</a></li>
+            <li><a href="#" data-tab="activity" onclick="switchTab(event,'activity')"><i class="fas fa-chart-line"></i> Activity</a></li>
+          </ul>
+        </div>
+
+        <!-- Panels -->
+        <div>
+          <!-- Personal Details -->
+          <div class="profile-panel" id="tab-details">
+            <h2><i class="fas fa-id-card"></i> Personal Details</h2>
+            <div class="form-row"><label>Full Name</label><input type="text" id="detailName" readonly /></div>
+            <div class="form-row"><label>Email Address</label><input type="email" id="detailEmail" readonly /></div>
+            <div class="form-row"><label>Role</label><input type="text" id="detailRole" readonly /></div>
+            <div class="form-row"><label>Member Since</label><input type="text" id="detailJoined" readonly /></div>
+          </div>
+
+          <!-- Settings -->
+          <div class="profile-panel hidden" id="tab-settings">
+            <h2><i class="fas fa-cog"></i> Account Settings</h2>
+
+            <form id="updateInfoForm" onsubmit="updateInfo(event)">
+              <div class="form-row"><label>Full Name</label><input type="text" id="settingName" required minlength="2" /></div>
+              <div class="form-row"><label>Email Address</label><input type="email" id="settingEmail" required /></div>
+              <button type="submit" class="btn btn-primary btn-sm" style="margin-bottom:2rem"><i class="fas fa-save"></i> Save Changes</button>
+            </form>
+
+            <hr style="border-color:var(--border);margin:1.5rem 0" />
+
+            <h2><i class="fas fa-lock"></i> Change Password</h2>
+            <form id="changePasswordForm" onsubmit="changePassword(event)">
+              <div class="form-row"><label>Current Password</label><input type="password" id="currentPassword" required /></div>
+              <div class="form-row"><label>New Password (min 8 characters)</label><input type="password" id="newPassword" required minlength="8" /></div>
+              <div class="form-row"><label>Confirm New Password</label><input type="password" id="confirmPassword" required minlength="8" /></div>
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-key"></i> Change Password</button>
+            </form>
+          </div>
+
+          <!-- Activity -->
+          <div class="profile-panel hidden" id="tab-activity">
+            <h2><i class="fas fa-chart-line"></i> Activity</h2>
+            <div class="stat-cards" id="statCards"></div>
+            <h3 style="font-size:1rem;margin-bottom:1rem;color:var(--text)">Recent Activity</h3>
+            <ul class="activity-list" id="activityList">
+              <li style="color:var(--text-secondary)">Loading...</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom"><p>&copy; 2026 SAT Prep Academy. All rights reserved. | <a href="index.html">Home</a></p></div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    // ── Redirect if not logged in ──────────────────────────
+    (function() {
+      const u = getUser();
+      if (!u) { window.location.href = 'login.html'; return; }
+    })();
+
+    let profileData = null;
+
+    async function loadProfile() {
+      try {
+        profileData = await api.get('/api/profile');
+        const u = profileData.user;
+        const initial = (u.name || 'U').charAt(0).toUpperCase();
+        document.getElementById('profileAvatar').textContent = initial;
+        document.getElementById('profileName').textContent = u.name;
+        document.getElementById('profileEmail').textContent = u.email;
+
+        // Details tab
+        document.getElementById('detailName').value = u.name;
+        document.getElementById('detailEmail').value = u.email;
+        document.getElementById('detailRole').value = u.role === 'admin' ? 'Administrator' : 'Student';
+        document.getElementById('detailJoined').value = u.created_at ? new Date(parseInt(u.created_at)).toLocaleDateString('en-US', {year:'numeric',month:'long',day:'numeric'}) : '—';
+
+        // Settings tab
+        document.getElementById('settingName').value = u.name;
+        document.getElementById('settingEmail').value = u.email;
+
+        // Activity tab
+        renderActivity();
+      } catch (e) {
+        showToast('Failed to load profile.', 'error');
+      }
+    }
+
+    function renderActivity() {
+      if (!profileData) return;
+      const { enrollments, payments } = profileData;
+
+      // Stats
+      const enrolled = enrollments.filter(e => e.status === 'approved').length;
+      const pending  = enrollments.filter(e => e.status === 'pending').length;
+      const paid     = payments.filter(p => p.status === 'completed').length;
+      document.getElementById('statCards').innerHTML = `
+        <div class="stat-card"><div class="num">${enrolled}</div><div class="label">Courses Enrolled</div></div>
+        <div class="stat-card"><div class="num">${pending}</div><div class="label">Pending Requests</div></div>
+        <div class="stat-card"><div class="num">${paid}</div><div class="label">Payments Made</div></div>
+      `;
+
+      // Activity list (mix enrollments & payments, sort by time)
+      const items = [];
+      enrollments.forEach(e => {
+        items.push({
+          type: 'course',
+          icon: 'fa-book',
+          text: `${e.status === 'approved' ? 'Enrolled in' : e.status === 'pending' ? 'Requested' : 'Rejected from'} "${e.title}"`,
+          time: e.requested_at
+        });
+      });
+      payments.forEach(p => {
+        items.push({
+          type: 'payment',
+          icon: 'fa-credit-card',
+          text: `Paid $${p.amount} for "${p.course_title}"`,
+          time: p.paid_at
+        });
+      });
+      items.sort((a, b) => (b.time || 0) - (a.time || 0));
+
+      const list = document.getElementById('activityList');
+      if (!items.length) { list.innerHTML = '<li style="color:var(--text-secondary)">No activity yet.</li>'; return; }
+      list.innerHTML = items.slice(0, 30).map(i => `
+        <li>
+          <div class="activity-icon ${i.type}"><i class="fas ${i.icon}"></i></div>
+          <div class="activity-details">
+            <strong>${esc(i.text)}</strong>
+            <span>${i.time ? timeAgo(i.time) : ''}</span>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    // ── Tab switching ──────────────────────────────────────
+    function switchTab(e, tab) {
+      e.preventDefault();
+      document.querySelectorAll('.profile-nav a').forEach(a => a.classList.remove('active'));
+      e.currentTarget.classList.add('active');
+      document.querySelectorAll('.profile-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+    }
+
+    // ── Update name/email ──────────────────────────────────
+    async function updateInfo(e) {
+      e.preventDefault();
+      try {
+        const res = await api.put('/api/profile', {
+          name: document.getElementById('settingName').value.trim(),
+          email: document.getElementById('settingEmail').value.trim()
+        });
+        // Update localStorage user object
+        const u = getUser();
+        if (res.user) { localStorage.setItem('sat_user', JSON.stringify(res.user)); }
+        showToast('Profile updated!', 'success');
+        loadProfile();
+      } catch (err) {
+        showToast(err.message || 'Update failed.', 'error');
+      }
+    }
+
+    // ── Change password ────────────────────────────────────
+    async function changePassword(e) {
+      e.preventDefault();
+      const np = document.getElementById('newPassword').value;
+      const cp = document.getElementById('confirmPassword').value;
+      if (np !== cp) { showToast('Passwords do not match.', 'error'); return; }
+      try {
+        await api.put('/api/profile/password', {
+          current_password: document.getElementById('currentPassword').value,
+          new_password: np
+        });
+        showToast('Password changed!', 'success');
+        document.getElementById('changePasswordForm').reset();
+      } catch (err) {
+        showToast(err.message || 'Password change failed.', 'error');
+      }
+    }
+
+    // ── Helpers ──────────────────────────────────────────────
+    function showToast(msg, type) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast ' + type + ' show';
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+
+    function timeAgo(ts) {
+      const s = Math.floor((Date.now() - ts) / 1000);
+      if (s < 60) return 'Just now';
+      if (s < 3600) return Math.floor(s / 60) + 'm ago';
+      if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+      return Math.floor(s / 86400) + 'd ago';
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

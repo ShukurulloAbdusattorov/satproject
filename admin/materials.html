@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Materials — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+<style>
+  .mat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem}
+  .mat-card{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:1.25rem;transition:box-shadow .2s}
+  .mat-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}
+  .mat-card h3{margin:0 0 .35rem;font-size:1rem}
+  .mat-card .author{font-size:.8rem;color:var(--text-muted);margin-bottom:.5rem}
+  .mat-card p{font-size:.85rem;color:var(--text-muted);margin-bottom:.75rem}
+  .mat-badges{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.75rem}
+  .mat-badge{font-size:.7rem;padding:.15rem .5rem;border-radius:999px;font-weight:600}
+  .mat-badge.book{background:#dbeafe;color:#1d4ed8}
+  .mat-badge.study_guide{background:#fef3c7;color:#92400e}
+  .mat-badge.math{background:#d1fae5;color:#065f46}
+  .mat-badge.reading{background:#ede9fe;color:#5b21b6}
+  .mat-badge.general{background:#f3f4f6;color:#374151}
+  .mat-badge.unpub{background:#fee2e2;color:#991b1b}
+  .mat-card-footer{display:flex;justify-content:flex-end;gap:.5rem}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><h2>SAT Prep Admin</h2><p>Management Panel</p></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+    <a href="users.html"     class="nav-item"><span class="icon">👥</span> Users</a>
+    <a href="courses.html"   class="nav-item"><span class="icon">📚</span> Courses</a>
+    <a href="materials.html" class="nav-item active"><span class="icon">📖</span> Materials</a>
+    <a href="requests.html"  class="nav-item"><span class="icon">📋</span> Requests</a>
+    <a href="payments.html"  class="nav-item"><span class="icon">💳</span> Payments</a>
+    <hr style="border-color:var(--border);margin:.5rem 1.25rem" />
+    <a href="/" class="nav-item" target="_blank"><span class="icon">🌐</span> View Site</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-badge" id="adminBadge">
+      <span style="font-size:1.4rem">👤</span>
+      <div class="admin-badge-info">
+        <strong class="admin-name"></strong>
+        <span class="admin-email"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏏</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <h1>Materials</h1>
+    <button class="btn btn-primary" onclick="openModal()">+ New Material</button>
+  </header>
+
+  <div class="page-body">
+    <div id="materialsGrid" class="mat-grid">
+      <div class="empty-state"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Material Modal -->
+<div class="modal-overlay hidden" id="matModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">New Material</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalAlert" class="alert alert-error hidden"></div>
+    <form id="matForm">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="m-title" placeholder="Material title" required />
+      </div>
+      <div class="form-group">
+        <label>Author *</label>
+        <input type="text" id="m-author" placeholder="Author name" required />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="m-description" placeholder="Brief description…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="m-category">
+            <option value="book">Book</option>
+            <option value="study_guide">Study Guide</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select id="m-subject">
+            <option value="math">Math</option>
+            <option value="reading">Reading & Writing</option>
+            <option value="general">General</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Cover Image URL</label>
+        <input type="url" id="m-cover" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label>File URL (PDF link for reader)</label>
+        <input type="url" id="m-file" placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="m-published" checked style="width:auto;margin-right:.5rem" />
+          Published (visible to students)
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Save Material</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+  const { user } = requireAdminAuth();
+  renderAdminBadge(user);
+
+  let materials = [];
+  let editingId = null;
+
+  async function loadMaterials() {
+    try {
+      const d = await adminFetch('/materials/admin/all');
+      materials = d.materials || d;
+      renderMaterials();
+    } catch (err) {
+      document.getElementById('materialsGrid').innerHTML =
+        `<div class="empty-state" style="color:var(--red)">${err.message}</div>`;
+    }
+  }
+
+  function renderMaterials() {
+    const grid = document.getElementById('materialsGrid');
+    if (!materials.length) {
+      grid.innerHTML = '<div class="empty-state"><div class="icon">📖</div>No materials yet. Create one!</div>';
+      return;
+    }
+    grid.innerHTML = materials.map(m => `
+      <div class="mat-card">
+        <h3>${escHtml(m.title)}</h3>
+        <div class="author">by ${escHtml(m.author)}</div>
+        <div class="mat-badges">
+          <span class="mat-badge ${m.category}">${m.category === 'book' ? 'Book' : 'Study Guide'}</span>
+          <span class="mat-badge ${m.subject}">${m.subject === 'reading' ? 'Reading' : m.subject.charAt(0).toUpperCase() + m.subject.slice(1)}</span>
+          ${!m.is_published ? '<span class="mat-badge unpub">Unpublished</span>' : ''}
+        </div>
+        <p>${escHtml(m.description || '')}</p>
+        <div class="mat-card-footer">
+          <button class="btn btn-ghost btn-sm" onclick="openModal('${escHtml(m.id)}')">✏️ Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMaterial('${escHtml(m.id)}','${escHtml(m.title)}')">🗑</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openModal(id) {
+    editingId = id || null;
+    document.getElementById('modalTitle').textContent = id ? 'Edit Material' : 'New Material';
+    document.getElementById('modalAlert').classList.add('hidden');
+
+    if (id) {
+      const m = materials.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('m-title').value       = m.title;
+      document.getElementById('m-author').value      = m.author;
+      document.getElementById('m-description').value = m.description || '';
+      document.getElementById('m-category').value    = m.category;
+      document.getElementById('m-subject').value     = m.subject;
+      document.getElementById('m-cover').value       = m.cover_url || '';
+      document.getElementById('m-file').value        = m.file_url || '';
+      document.getElementById('m-published').checked = !!m.is_published;
+    } else {
+      document.getElementById('matForm').reset();
+      document.getElementById('m-published').checked = true;
+    }
+
+    document.getElementById('matModal').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('matModal').classList.add('hidden');
+    editingId = null;
+  }
+
+  document.getElementById('matForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {
+      title:        document.getElementById('m-title').value.trim(),
+      author:       document.getElementById('m-author').value.trim(),
+      description:  document.getElementById('m-description').value.trim(),
+      category:     document.getElementById('m-category').value,
+      subject:      document.getElementById('m-subject').value,
+      cover_url:    document.getElementById('m-cover').value.trim(),
+      file_url:     document.getElementById('m-file').value.trim(),
+      is_published: document.getElementById('m-published').checked
+    };
+
+    try {
+      if (editingId) {
+        await adminFetch(`/materials/${editingId}`, { method: 'PUT', body: JSON.stringify(data) });
+        showToast('Material updated!');
+      } else {
+        await adminFetch('/materials', { method: 'POST', body: JSON.stringify(data) });
+        showToast('Material created!');
+      }
+      closeModal();
+      loadMaterials();
+    } catch (err) {
+      const alert = document.getElementById('modalAlert');
+      alert.textContent = err.message;
+      alert.classList.remove('hidden');
+    }
+  });
+
+  async function deleteMaterial(id, title) {
+    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    try {
+      await adminFetch(`/materials/${id}`, { method: 'DELETE' });
+      showToast('Material deleted.');
+      loadMaterials();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  loadMaterials();
+</script>
+</body>
+</html>
