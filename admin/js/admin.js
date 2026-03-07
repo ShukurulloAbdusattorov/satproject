@@ -91,3 +91,8 @@ function statusBadge(status) {
   };
   return map[status] || `<span class="badge">${status}</span>`;
 }
+
+// XSS-safe HTML escaping
+function escHtml(t) {
+  return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}

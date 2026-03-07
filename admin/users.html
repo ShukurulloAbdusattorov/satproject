@@ -141,10 +141,6 @@
     loadUsers();
   }
 
-  function escHtml(t) {
-    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
   document.getElementById('searchInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { currentPage = 1; loadUsers(); }
   });

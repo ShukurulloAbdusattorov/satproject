@@ -211,10 +211,6 @@
     } catch (err) { showToast(err.message, 'error'); }
   }
 
-  function escHtml(t) {
-    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  }
-
   loadRequests();
   setInterval(loadRequests, 30_000); // auto-refresh
 </script>
