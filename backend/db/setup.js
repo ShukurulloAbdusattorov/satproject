@@ -247,9 +247,9 @@ async function setupDatabase() {
       { title: 'The Panda Math SAT Book', author: 'Panda Math', category: 'book', subject: 'math', description: 'Focused SAT math preparation with progressive difficulty levels and real exam-style problems.' },
       { title: 'Acing the New SAT Math', author: 'SAT Math Academy', category: 'book', subject: 'math', description: 'Advanced math strategies and problem-solving techniques for the digital SAT math section.' },
       { title: 'Philadelphia Math Practice Book', author: 'Philadelphia SAT Prep', category: 'book', subject: 'math', description: 'Extensive practice problems organized by topic with step-by-step solutions for SAT math.' },
-      { title: 'SAT Math Formula Sheet', author: 'SAT Prep Academy', category: 'study_guide', subject: 'math', description: 'Quick reference sheet with all essential formulas and concepts tested on the SAT.' },
-      { title: 'SAT Reading Strategy Guide', author: 'SAT Prep Academy', category: 'study_guide', subject: 'reading', description: 'Condensed strategy guide covering passage types, question approaches, and time management.' },
-      { title: 'SAT Vocabulary Master List', author: 'SAT Prep Academy', category: 'study_guide', subject: 'reading', description: 'Top 500 high-frequency SAT vocabulary words with definitions, examples, and practice.' },
+      { title: 'SAT Math Formula Sheet', author: 'SAT Uzbek Academy', category: 'study_guide', subject: 'math', description: 'Quick reference sheet with all essential formulas and concepts tested on the SAT.' },
+      { title: 'SAT Reading Strategy Guide', author: 'SAT Uzbek Academy', category: 'study_guide', subject: 'reading', description: 'Condensed strategy guide covering passage types, question approaches, and time management.' },
+      { title: 'SAT Vocabulary Master List', author: 'SAT Uzbek Academy', category: 'study_guide', subject: 'reading', description: 'Top 500 high-frequency SAT vocabulary words with definitions, examples, and practice.' },
     ];
     for (const m of materials) {
       await db.run(

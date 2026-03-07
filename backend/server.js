@@ -1,4 +1,4 @@
-// ── SERVER.JS — SAT Prep Academy Backend ─────────────────────
+// ── SERVER.JS — SAT Uzbek Academy Backend ─────────────────────
 require('dotenv').config();
 
 const cluster       = require('cluster');
@@ -126,7 +126,7 @@ app.use((err, _req, res, _next) => {
 (async () => {
   await setupDatabase();
   app.listen(PORT, () => {
-    console.log(`\n✅  SAT Prep Academy running at http://localhost:${PORT} (worker ${process.pid})`);
+    console.log(`\n✅  SAT Uzbek Academy running at http://localhost:${PORT} (worker ${process.pid})`);
     console.log(`   Admin login : ${process.env.ADMIN_EMAIL || 'admin@satprep.com'}`);
     console.log(`   Admin panel : http://localhost:${PORT}/admin/login.html\n`);
   });

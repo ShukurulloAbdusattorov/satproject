@@ -25,7 +25,11 @@ function timeAgo(ts) {
 
 function renderComments(sectionId) {
   const listId = sectionId + 'List';
-  const list = document.getElementById(listId);
+  let list = document.getElementById(listId);
+  // Fallback for video comments where the list element keeps its original ID
+  if (!list && sectionId.startsWith('video_')) {
+    list = document.getElementById('videoCommentsList');
+  }
   if (!list) return;
 
   const comments = getComments(sectionId);
@@ -67,7 +71,7 @@ function submitComment(e, sectionId) {
 
   // Find textarea by looking at all possible IDs
   const possibleIds = [
-    'commentText', 'videoCommentText', 'practiceCommentText', 'coursesCommentText'
+    'commentText', 'videoCommentText', 'practiceCommentText', 'coursesCommentText', 'courseDetailCommentText'
   ];
   let textarea = null;
   for (const id of possibleIds) {
@@ -83,9 +87,8 @@ function submitComment(e, sectionId) {
 
   const comments = getComments(sectionId);
   comments.push({
-    author: user.displayName || user.email,
+    author: user.name || user.email,
     email: user.email,
-    photoURL: user.photoURL || null,
     text: text,
     timestamp: Date.now(),
     likes: 0,
