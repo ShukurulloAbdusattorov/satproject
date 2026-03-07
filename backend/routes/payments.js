@@ -16,38 +16,28 @@ if (!DEMO_MODE) {
 }
 
 // ── POST /api/payments/create-intent ─────────────────────────
-// Step 1: Create payment intent before charging the card
-router.post('/create-intent', authenticateToken, async (req, res) => {
-  const { course_id } = req.body;
-  if (!course_id) return res.status(400).json({ error: 'course_id required.' });
-
-  const course = db.prepare(`SELECT * FROM courses WHERE id=? AND is_published=1`).get(course_id);
-  if (!course) return res.status(404).json({ error: 'Course not found.' });
-  if (course.is_free) return res.status(400).json({ error: 'This course is free. Use join-request instead.' });
-
-  // Check existing enrollment
-  const existing = db.prepare(`SELECT id, status FROM enrollments WHERE user_id=? AND course_id=?`)
-    .get(req.user.id, course_id);
-  if (existing) {
-    if (existing.status === 'approved') return res.status(409).json({ error: 'Already enrolled.' });
-    if (existing.status === 'pending')  return res.status(409).json({ error: 'Enrollment already pending.' });
-  }
-
-  const amountCents = Math.round(course.price * 100);
-
-  if (DEMO_MODE) {
-    // Demo mode — no real Stripe, just return a fake client secret
-    return res.json({
-      demo_mode: true,
-      amount: course.price,
-      currency: course.currency,
-      course_title: course.title,
-    });
-  }
-
+router.post('/create-intent', authenticateToken, async (req, res, next) => {
   try {
+    const { course_id } = req.body;
+    if (!course_id) return res.status(400).json({ error: 'course_id required.' });
+
+    const course = await db.get(`SELECT * FROM courses WHERE id=$1 AND is_published=TRUE`, [course_id]);
+    if (!course) return res.status(404).json({ error: 'Course not found.' });
+    if (course.is_free) return res.status(400).json({ error: 'This course is free. Use join-request instead.' });
+
+    const existing = await db.get(
+      `SELECT id, status FROM enrollments WHERE user_id=$1 AND course_id=$2`,
+      [req.user.id, course_id]
+    );
+    if (existing?.status === 'approved') return res.status(409).json({ error: 'Already enrolled.' });
+    if (existing?.status === 'pending')  return res.status(409).json({ error: 'Enrollment already pending.' });
+
+    if (DEMO_MODE) {
+      return res.json({ demo_mode: true, amount: course.price, currency: course.currency, course_title: course.title });
+    }
+
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: amountCents,
+      amount: Math.round(course.price * 100),
       currency: course.currency.toLowerCase(),
       metadata: { user_id: req.user.id, course_id },
     });
@@ -59,34 +49,29 @@ router.post('/create-intent', authenticateToken, async (req, res) => {
       course_title: course.title,
       publishable_key: process.env.STRIPE_PUBLISHABLE_KEY,
     });
-  } catch (err) {
-    console.error('Stripe error:', err.message);
-    res.status(502).json({ error: 'Payment service error. Please try again.' });
-  }
+  } catch (e) { next(e); }
 });
 
 // ── POST /api/payments/confirm ────────────────────────────────
-// Step 2: Called after Stripe card payment succeeds on the frontend
-router.post('/confirm', authenticateToken, async (req, res) => {
-  const { course_id, payment_intent_id, demo_card_last4 = '****', demo_card_brand = 'card' } = req.body;
-  if (!course_id) return res.status(400).json({ error: 'course_id required.' });
+router.post('/confirm', authenticateToken, async (req, res, next) => {
+  try {
+    const { course_id, payment_intent_id, demo_card_last4 = '****', demo_card_brand = 'card' } = req.body;
+    if (!course_id) return res.status(400).json({ error: 'course_id required.' });
 
-  const course = db.prepare(`SELECT * FROM courses WHERE id=? AND is_published=1`).get(course_id);
-  if (!course) return res.status(404).json({ error: 'Course not found.' });
+    const course = await db.get(`SELECT * FROM courses WHERE id=$1 AND is_published=TRUE`, [course_id]);
+    if (!course) return res.status(404).json({ error: 'Course not found.' });
 
-  // Block duplicate paid enrollments
-  const existing = db.prepare(`SELECT id, status FROM enrollments WHERE user_id=? AND course_id=?`)
-    .get(req.user.id, course_id);
-  if (existing && existing.status === 'approved') return res.status(409).json({ error: 'Already enrolled.' });
-  if (existing && existing.status === 'pending')  return res.status(409).json({ error: 'Enrollment already pending.' });
+    const existing = await db.get(
+      `SELECT id, status FROM enrollments WHERE user_id=$1 AND course_id=$2`,
+      [req.user.id, course_id]
+    );
+    if (existing?.status === 'approved') return res.status(409).json({ error: 'Already enrolled.' });
+    if (existing?.status === 'pending')  return res.status(409).json({ error: 'Enrollment already pending.' });
 
-  let card_last4 = demo_card_last4;
-  let card_brand = demo_card_brand;
-  let stripe_pi_id = payment_intent_id || null;
-  let payStatus = 'succeeded';
+    let card_last4 = demo_card_last4, card_brand = demo_card_brand;
+    let stripe_pi_id = payment_intent_id || null;
 
-  if (!DEMO_MODE) {
-    try {
+    if (!DEMO_MODE) {
       const pi = await stripe.paymentIntents.retrieve(payment_intent_id);
       if (pi.status !== 'succeeded') {
         return res.status(400).json({ error: `Payment not completed. Status: ${pi.status}` });
@@ -96,81 +81,84 @@ router.post('/confirm', authenticateToken, async (req, res) => {
         card_last4 = charge.payment_method_details?.card?.last4 || '****';
         card_brand = charge.payment_method_details?.card?.brand || 'card';
       }
-    } catch (err) {
-      return res.status(502).json({ error: 'Could not verify payment with Stripe.' });
     }
-  }
 
-  // Record payment and enrollment in one transaction
-  const doTransaction = db.transaction(() => {
-    const paymentId = uuidv4();
-    db.prepare(`
-      INSERT INTO payments (id, user_id, course_id, amount, currency, stripe_payment_intent_id,
-        status, card_last4, card_brand, paid_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, unixepoch())
-    `).run(paymentId, req.user.id, course_id, course.price, course.currency,
-           stripe_pi_id, payStatus, card_last4, card_brand);
+    const now = Math.floor(Date.now() / 1000);
+    const enrollmentId = await db.transaction(async (tx) => {
+      const paymentId = uuidv4();
+      await tx.run(`
+        INSERT INTO payments (id, user_id, course_id, amount, currency, stripe_payment_intent_id,
+          status, card_last4, card_brand, paid_at, created_at)
+        VALUES ($1,$2,$3,$4,$5,$6,'succeeded',$7,$8,$9,$9)
+      `, [paymentId, req.user.id, course_id, course.price, course.currency,
+          stripe_pi_id, card_last4, card_brand, now]);
 
-    if (existing) {
-      db.prepare(`UPDATE enrollments SET payment_id=?, payment_status='paid', status='pending' WHERE id=?`)
-        .run(paymentId, existing.id);
-      return existing.id;
-    } else {
-      const enrollmentId = uuidv4();
-      db.prepare(`
-        INSERT INTO enrollments (id, user_id, course_id, status, payment_status, payment_id)
-        VALUES (?, ?, ?, 'pending', 'paid', ?)
-      `).run(enrollmentId, req.user.id, course_id, paymentId);
-      return enrollmentId;
-    }
-  });
+      if (existing) {
+        await tx.run(
+          `UPDATE enrollments SET payment_id=$1, payment_status='paid', status='pending' WHERE id=$2`,
+          [paymentId, existing.id]
+        );
+        return existing.id;
+      } else {
+        const eid = uuidv4();
+        await tx.run(`
+          INSERT INTO enrollments (id, user_id, course_id, status, payment_status, payment_id, requested_at)
+          VALUES ($1,$2,$3,'pending','paid',$4,$5)
+        `, [eid, req.user.id, course_id, paymentId, now]);
+        return eid;
+      }
+    });
 
-  const enrollmentId = doTransaction();
-  res.status(201).json({ message: 'Payment confirmed. Waiting for admin approval.', enrollment_id: enrollmentId });
+    res.status(201).json({ message: 'Payment confirmed. Waiting for admin approval.', enrollment_id: enrollmentId });
+  } catch (e) { next(e); }
 });
 
 // ── GET /api/payments/my-payments ────────────────────────────
-router.get('/my-payments', authenticateToken, (req, res) => {
-  const payments = db.prepare(`
-    SELECT p.id, p.amount, p.currency, p.status, p.card_last4, p.card_brand, p.paid_at, p.created_at,
-           c.title as course_title
-    FROM payments p
-    JOIN courses c ON c.id = p.course_id
-    WHERE p.user_id = ?
-    ORDER BY p.created_at DESC
-  `).all(req.user.id);
-  res.json({ payments });
+router.get('/my-payments', authenticateToken, async (req, res, next) => {
+  try {
+    const payments = await db.all(`
+      SELECT p.id, p.amount, p.currency, p.status, p.card_last4, p.card_brand, p.paid_at, p.created_at,
+             c.title as course_title
+      FROM payments p
+      JOIN courses c ON c.id = p.course_id
+      WHERE p.user_id = $1
+      ORDER BY p.created_at DESC
+    `, [req.user.id]);
+    res.json({ payments });
+  } catch (e) { next(e); }
 });
 
-// ── GET /api/payments (admin only) ───────────────────────────
-router.get('/', requireAdmin, (req, res) => {
-  const payments = db.prepare(`
-    SELECT p.*, u.name as user_name, u.email as user_email, c.title as course_title
-    FROM payments p
-    JOIN users u   ON u.id = p.user_id
-    JOIN courses c ON c.id = p.course_id
-    ORDER BY p.created_at DESC
-    LIMIT 200
-  `).all();
-  res.json({ payments });
+// ── GET /api/payments (admin) ─────────────────────────────────
+router.get('/', requireAdmin, async (req, res, next) => {
+  try {
+    const payments = await db.all(`
+      SELECT p.*, u.name as user_name, u.email as user_email, c.title as course_title
+      FROM payments p
+      JOIN users u   ON u.id = p.user_id
+      JOIN courses c ON c.id = p.course_id
+      ORDER BY p.created_at DESC
+      LIMIT 200
+    `);
+    res.json({ payments });
+  } catch (e) { next(e); }
 });
 
-// ── POST /api/payments/stripe-webhook ────────────────────────
+// ── POST /api/payments/stripe-webhook ─────────────────────────
 router.post('/stripe-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   if (DEMO_MODE) return res.sendStatus(200);
-
   let event;
   try {
     event = stripe.webhooks.constructEvent(req.body, req.headers['stripe-signature'], process.env.STRIPE_WEBHOOK_SECRET);
   } catch (err) {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
-
   if (event.type === 'payment_intent.succeeded') {
     const pi = event.data.object;
-    db.prepare(`UPDATE payments SET status='succeeded', paid_at=unixepoch() WHERE stripe_payment_intent_id=?`).run(pi.id);
+    await db.run(
+      `UPDATE payments SET status='succeeded', paid_at=$1 WHERE stripe_payment_intent_id=$2`,
+      [Math.floor(Date.now() / 1000), pi.id]
+    );
   }
-
   res.sendStatus(200);
 });
 

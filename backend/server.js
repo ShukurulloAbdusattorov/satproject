@@ -1,9 +1,24 @@
 // ── SERVER.JS — SAT Prep Academy Backend ─────────────────────
 require('dotenv').config();
 
+const cluster       = require('cluster');
+const os            = require('os');
+
+// ── Cluster mode: one worker per CPU in production ───────────
+if (cluster.isPrimary && process.env.NODE_ENV === 'production') {
+  const numCPUs = os.cpus().length;
+  console.log(`Primary ${process.pid} starting ${numCPUs} workers`);
+  for (let i = 0; i < numCPUs; i++) cluster.fork();
+  cluster.on('exit', (worker, code, signal) => {
+    console.warn(`Worker ${worker.process.pid} died (${signal || code}). Restarting...`);
+    cluster.fork();
+  });
+} else {
+
 const express       = require('express');
 const helmet        = require('helmet');
 const cors          = require('cors');
+const compression   = require('compression');
 const cookieParser  = require('cookie-parser');
 const rateLimit     = require('express-rate-limit');
 const path          = require('path');
@@ -18,6 +33,9 @@ const notificationsRoutes = require('./routes/notifications');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
+
+// ── Compression ─────────────────────────────────────────────
+app.use(compression());
 
 // ── Security headers ─────────────────────────────────────────
 app.use(helmet({
@@ -94,9 +112,13 @@ app.use((err, _req, res, _next) => {
 });
 
 // ── Bootstrap ─────────────────────────────────────────────────
-setupDatabase();
-app.listen(PORT, () => {
-  console.log(`\n✅  SAT Prep Academy running at http://localhost:${PORT}`);
-  console.log(`   Admin login : ${process.env.ADMIN_EMAIL || 'admin@satprep.com'}`);
-  console.log(`   Admin panel : http://localhost:${PORT}/admin/login.html\n`);
-});
+(async () => {
+  await setupDatabase();
+  app.listen(PORT, () => {
+    console.log(`\n✅  SAT Prep Academy running at http://localhost:${PORT} (worker ${process.pid})`);
+    console.log(`   Admin login : ${process.env.ADMIN_EMAIL || 'admin@satprep.com'}`);
+    console.log(`   Admin panel : http://localhost:${PORT}/admin/login.html\n`);
+  });
+})();
+
+} // end cluster worker block
