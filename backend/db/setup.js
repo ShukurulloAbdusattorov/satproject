@@ -173,6 +173,32 @@ async function setupDatabase() {
       created_at  BIGINT  NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW())
     );
     CREATE INDEX IF NOT EXISTS idx_materials_cat ON materials(category);
+
+    -- ── VIDEOS (admin-managed) ──────────────────────────────────
+    CREATE TABLE IF NOT EXISTS videos (
+      id          TEXT    PRIMARY KEY,
+      title       TEXT    NOT NULL,
+      youtube_id  TEXT    NOT NULL DEFAULT '',
+      category    TEXT    NOT NULL DEFAULT 'math',
+      description TEXT    NOT NULL DEFAULT '',
+      duration    TEXT    NOT NULL DEFAULT '',
+      is_published BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at  BIGINT  NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW())
+    );
+    CREATE INDEX IF NOT EXISTS idx_videos_cat ON videos(category);
+
+    -- ── MESSAGES (private user ↔ admin) ─────────────────────────
+    CREATE TABLE IF NOT EXISTS messages (
+      id          TEXT    PRIMARY KEY,
+      user_id     TEXT    NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      sender_role TEXT    NOT NULL DEFAULT 'student',
+      subject     TEXT    NOT NULL DEFAULT '',
+      body        TEXT    NOT NULL,
+      is_read     BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at  BIGINT  NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW())
+    );
+    CREATE INDEX IF NOT EXISTS idx_msg_user ON messages(user_id);
+    CREATE INDEX IF NOT EXISTS idx_msg_read ON messages(user_id, is_read);
   `);
 
   // ── Seed admin ────────────────────────────────────────────────
@@ -194,19 +220,19 @@ async function setupDatabase() {
   const { count } = await db.get(`SELECT COUNT(*) as count FROM courses`);
   if (parseInt(count) === 0) {
     const courses = [
-      { title:'Complete SAT Prep',          description:'A comprehensive end-to-end course covering the entire SAT — from basics to advanced strategies.', level:'All Levels',           total_lessons:45, total_hours:18, is_free:false, price:49.99, banner_index:1, tags:['Math','Reading','Strategy'] },
-      { title:'Math Mastery',                description:'Deep dive into SAT Math — algebra, advanced math, geometry, and data analysis with expert walkthroughs.', level:'Beginner–Intermediate', total_lessons:30, total_hours:12, is_free:false, price:29.99, banner_index:2, tags:['Math'] },
-      { title:'Reading & Writing Excellence',description:'Master reading comprehension, grammar rules, and expression of ideas with 25+ HD video lessons.', level:'Beginner–Intermediate', total_lessons:25, total_hours:10, is_free:false, price:24.99, banner_index:3, tags:['Reading'] },
-      { title:'Score 1400+ Intensive',       description:'Targeted strategies and high-difficulty practice for students aiming for a 1400+ score.', level:'Intermediate',          total_lessons:35, total_hours:15, is_free:false, price:39.99, banner_index:4, tags:['Math','Reading'] },
-      { title:'10-Day SAT Bootcamp',          description:'Sprint course for students who need to prepare quickly. Covers highest-yield SAT topics each day.', level:'All Levels',           total_lessons:20, total_hours:8,  is_free:true,  price:0,     banner_index:5, tags:['Math','Reading','Strategy'] },
-      { title:'Perfect 800 Math',             description:'Elite-level course for students targeting a perfect math score. Advanced problem solving and edge-case strategies.', level:'Advanced',              total_lessons:28, total_hours:11, is_free:false, price:34.99, banner_index:6, tags:['Math'] },
+      { title:'Complete SAT Prep',          description:'A comprehensive end-to-end course covering the entire SAT — from basics to advanced strategies.', level:'All Levels',           total_lessons:45, total_hours:18, banner_index:1, tags:['Math','Reading','Strategy'] },
+      { title:'Math Mastery',                description:'Deep dive into SAT Math — algebra, advanced math, geometry, and data analysis with expert walkthroughs.', level:'Beginner–Intermediate', total_lessons:30, total_hours:12, banner_index:2, tags:['Math'] },
+      { title:'Reading & Writing Excellence',description:'Master reading comprehension, grammar rules, and expression of ideas with 25+ HD video lessons.', level:'Beginner–Intermediate', total_lessons:25, total_hours:10, banner_index:3, tags:['Reading'] },
+      { title:'Score 1400+ Intensive',       description:'Targeted strategies and high-difficulty practice for students aiming for a 1400+ score.', level:'Intermediate',          total_lessons:35, total_hours:15, banner_index:4, tags:['Math','Reading'] },
+      { title:'10-Day SAT Bootcamp',          description:'Sprint course for students who need to prepare quickly. Covers highest-yield SAT topics each day.', level:'All Levels',           total_lessons:20, total_hours:8,  banner_index:5, tags:['Math','Reading','Strategy'] },
+      { title:'Perfect 800 Math',             description:'Elite-level course for students targeting a perfect math score. Advanced problem solving and edge-case strategies.', level:'Advanced',              total_lessons:28, total_hours:11, banner_index:6, tags:['Math'] },
     ];
     for (const c of courses) {
       await db.run(
         `INSERT INTO courses (id,title,description,level,total_lessons,total_hours,is_free,price,banner_index,tags)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
         [uuidv4(), c.title, c.description, c.level, c.total_lessons, c.total_hours,
-         c.is_free, c.price, c.banner_index, JSON.stringify(c.tags)]
+         true, 0, c.banner_index, JSON.stringify(c.tags)]
       );
     }
     console.log('✓ Default courses seeded.');
@@ -232,6 +258,28 @@ async function setupDatabase() {
       );
     }
     console.log('✓ Default materials seeded.');
+  }
+
+  // ── Seed videos ───────────────────────────────────────────────
+  const { count: vidCount } = await db.get(`SELECT COUNT(*) as count FROM videos`);
+  if (parseInt(vidCount) === 0) {
+    const videos = [
+      { title:'SAT Math: Heart of Algebra',        youtube_id:'DJDPRMzTMBg', category:'math',     description:'Master linear equations, inequalities, and systems of equations.',  duration:'15:30' },
+      { title:'SAT Math: Advanced Functions',       youtube_id:'SXJkGPkjnMU', category:'math',     description:'Learn about quadratics, polynomials, and rational functions.',       duration:'18:45' },
+      { title:'SAT Math: Data Analysis',            youtube_id:'0oc49DyA3hU', category:'math',     description:'Statistics, probability, and data interpretation strategies.',       duration:'14:20' },
+      { title:'SAT Math: Geometry & Trig',          youtube_id:'bjOGNVH3D4Y', category:'math',     description:'Circles, triangles, volumes, and trigonometric ratios.',             duration:'16:10' },
+      { title:'SAT Reading: Passage Strategy',      youtube_id:'sSRCxMkFCOg', category:'reading',  description:'How to approach different passage types on the SAT Reading section.', duration:'20:00' },
+      { title:'SAT Reading: Evidence Questions',    youtube_id:'MyzGVbCUCVo', category:'reading',  description:'Techniques for command of evidence and textual analysis.',           duration:'17:30' },
+      { title:'SAT Writing: Grammar Rules',         youtube_id:'ppoqOCbSm48', category:'reading',  description:'Essential grammar rules tested on the SAT Writing section.',         duration:'19:15' },
+      { title:'SAT Strategy: Time Management',      youtube_id:'BZSVJpIIe3I', category:'strategy', description:'How to manage your time effectively across all SAT sections.',       duration:'12:00' },
+    ];
+    for (const v of videos) {
+      await db.run(
+        `INSERT INTO videos (id, title, youtube_id, category, description, duration) VALUES ($1,$2,$3,$4,$5,$6)`,
+        [uuidv4(), v.title, v.youtube_id, v.category, v.description, v.duration]
+      );
+    }
+    console.log('✓ Default videos seeded.');
   }
 }
 

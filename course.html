@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Detail – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .course-detail-header { padding: 48px 0 32px; }
+    .course-detail-header h1 { font-size: 2rem; margin-bottom: 8px; }
+    .course-detail-header p { color: var(--text-secondary); }
+    .course-meta-bar { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 16px; font-size: .9rem; color: var(--text-secondary); }
+    .course-meta-bar span i { margin-right: 6px; color: var(--primary); }
+    .course-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 24px; }
+    .course-tab { padding: 12px 24px; font-weight: 600; cursor: pointer; border-bottom: 3px solid transparent; color: var(--text-secondary); background: none; border-top: none; border-left: none; border-right: none; font-size: .95rem; }
+    .course-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .curriculum-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; }
+    .curriculum-item .item-num { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .9rem; flex-shrink: 0; }
+    .curriculum-item .item-info h4 { margin: 0; font-size: .95rem; }
+    .curriculum-item .item-info p { margin: 4px 0 0; font-size: .82rem; color: var(--text-secondary); }
+    .video-list-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; gap: 16px; align-items: center; cursor: pointer; transition: border-color .2s; }
+    .video-list-item:hover { border-color: var(--primary); }
+    .video-list-item img { width: 160px; height: 90px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    .video-list-item .vli-info h4 { margin: 0 0 4px; font-size: .95rem; }
+    .video-list-item .vli-info p { margin: 0; font-size: .82rem; color: var(--text-secondary); }
+    .practice-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 12px; }
+    .practice-card h4 { margin: 0 0 8px; }
+    .practice-card p { font-size: .88rem; color: var(--text-secondary); margin: 0; }
+    @media(max-width:600px) {
+      .video-list-item { flex-direction: column; }
+      .video-list-item img { width: 100%; height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="video-lessons.html">Video Lessons</a></li>
+        <li><a href="practice-sets.html">Practice Sets</a></li>
+        <li><a href="courses.html" class="active">Courses</a></li>
+        <li><a href="materials.html">Materials</a></li>
+        <li><a href="messages.html">Messages</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="auth-buttons" id="authButtons">
+          <a href="login.html" class="btn btn-outline">Log In</a>
+          <a href="login.html?signup=true" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <a href="profile.html" class="btn btn-outline btn-sm"><i class="fas fa-user"></i></a>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="course-detail-header">
+    <div class="container">
+      <a href="courses.html" style="color:var(--primary);text-decoration:none;font-size:.9rem;display:inline-block;margin-bottom:12px"><i class="fas fa-arrow-left"></i> Back to Courses</a>
+      <h1 id="courseTitle">Loading…</h1>
+      <p id="courseDesc"></p>
+      <div class="course-meta-bar" id="courseMeta"></div>
+      <div id="courseAction" style="margin-top:20px"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="course-tabs" id="courseTabs">
+        <button class="course-tab active" data-tab="curriculum">Curriculum</button>
+        <button class="course-tab" data-tab="videos">Videos</button>
+        <button class="course-tab" data-tab="practice">Practice Sets</button>
+        <button class="course-tab" data-tab="comments">Comments</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-curriculum">
+        <div id="curriculumList"><p style="color:var(--text-secondary)">Loading curriculum…</p></div>
+      </div>
+      <div class="tab-panel" id="panel-videos">
+        <div id="courseVideosList"><p style="color:var(--text-secondary)">Loading videos…</p></div>
+      </div>
+      <div class="tab-panel" id="panel-practice">
+        <div id="coursePracticeList"><p style="color:var(--text-secondary)">Loading practice sets…</p></div>
+      </div>
+      <div class="tab-panel" id="panel-comments">
+        <div class="comments-section" id="courseDetailComments">
+          <div class="comment-form-card">
+            <div class="guest-prompt" id="courseDetailGuestPrompt">
+              <i class="fas fa-comment-dots"></i>
+              <p>Log in to comment</p>
+              <a href="login.html" class="btn btn-primary btn-sm">Log In</a>
+            </div>
+            <form class="comment-form hidden" id="courseDetailCommentForm" onsubmit="submitComment(event,'courseDetailComments')">
+              <div class="comment-input-row">
+                <div class="commenter-avatar" id="courseDetailCommenterAvatar">U</div>
+                <textarea id="courseDetailCommentText" placeholder="Ask a question or share your thoughts…" rows="3" required></textarea>
+              </div>
+              <div class="comment-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+              </div>
+            </form>
+          </div>
+          <div class="comments-list" id="courseDetailCommentsList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIDEO MODAL -->
+  <div class="modal-overlay hidden" id="videoModal">
+    <div class="modal video-modal">
+      <button class="modal-close" onclick="closeCourseVideo()"><i class="fas fa-times"></i></button>
+      <h3 id="videoModalTitle"></h3>
+      <div class="video-embed">
+        <iframe id="videoIframe" src="" frameborder="0" allowfullscreen
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom"><p>&copy; 2026 SAT Prep Academy. All rights reserved. | <a href="index.html">Home</a></p></div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/comments.js"></script>
+  <script>
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    const params = new URLSearchParams(window.location.search);
+    const courseId = params.get('id');
+    if (!courseId) { document.getElementById('courseTitle').textContent = 'Course not found'; }
+
+    // Tabs
+    document.querySelectorAll('.course-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        document.querySelectorAll('.course-tab').forEach(function (t) { t.classList.remove('active'); });
+        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+        tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    async function loadCourseDetail() {
+      if (!courseId) return;
+      const user = typeof getUser === 'function' ? getUser() : null;
+      try {
+        const { course } = await api.get('/courses/' + courseId);
+        document.title = esc(course.title) + ' – SAT Prep Academy';
+        document.getElementById('courseTitle').textContent = course.title;
+        document.getElementById('courseDesc').textContent = course.description || '';
+        const tags = Array.isArray(course.tags) ? course.tags : [];
+        document.getElementById('courseMeta').innerHTML =
+          '<span><i class="fas fa-signal"></i> ' + esc(course.level) + '</span>' +
+          '<span><i class="fas fa-video"></i> ' + course.total_lessons + ' Lessons</span>' +
+          '<span><i class="fas fa-clock"></i> ' + course.total_hours + ' Hours</span>' +
+          '<span><i class="fas fa-users"></i> ' + (course.enrolled_count || 0) + ' Students</span>' +
+          (tags.length ? '<span><i class="fas fa-tags"></i> ' + tags.map(function(t){return esc(t)}).join(', ') + '</span>' : '');
+
+        // Enrollment action
+        if (user) {
+          try {
+            const { enrollment } = await api.get('/courses/' + courseId + '/my-status');
+            const el = document.getElementById('courseAction');
+            if (enrollment && enrollment.status === 'approved') {
+              el.innerHTML = '<span style="color:#22c55e;font-weight:600"><i class="fas fa-check-circle"></i> You are enrolled in this course</span>';
+            } else if (enrollment && enrollment.status === 'pending') {
+              el.innerHTML = '<span style="color:#f59e0b;font-weight:600"><i class="fas fa-clock"></i> Your request is pending approval</span>';
+            } else if (enrollment && enrollment.status === 'rejected') {
+              el.innerHTML = '<span style="color:#ef4444;font-weight:600"><i class="fas fa-times-circle"></i> Your request was rejected</span>';
+            } else {
+              el.innerHTML = '<button class="btn btn-primary" onclick="requestJoin()"><i class="fas fa-paper-plane"></i> Request to Join</button>';
+            }
+          } catch { }
+        } else {
+          document.getElementById('courseAction').innerHTML = '<a href="login.html" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Log in to Join</a>';
+        }
+
+        // Curriculum — generate from course data
+        buildCurriculum(course);
+
+        // Videos
+        loadCourseVideos(course);
+
+        // Practice sets
+        buildPracticeSets(course);
+
+        // Comments
+        if (user) {
+          const gp = document.getElementById('courseDetailGuestPrompt');
+          const cf = document.getElementById('courseDetailCommentForm');
+          if (gp) gp.classList.add('hidden');
+          if (cf) cf.classList.remove('hidden');
+          const av = document.getElementById('courseDetailCommenterAvatar');
+          if (av) av.textContent = (user.name || 'U').charAt(0).toUpperCase();
+        }
+        loadComments('courseDetailComments');
+      } catch (err) {
+        document.getElementById('courseTitle').textContent = 'Course not found';
+        document.getElementById('courseDesc').textContent = err.message || '';
+      }
+    }
+
+    function buildCurriculum(course) {
+      const el = document.getElementById('curriculumList');
+      // Generate curriculum based on course tags/level
+      const topics = [];
+      const tags = Array.isArray(course.tags) ? course.tags : [];
+      if (tags.some(function(t){return t.toLowerCase().includes('math')})) {
+        topics.push({ title: 'Heart of Algebra', desc: 'Linear equations, inequalities, and systems' });
+        topics.push({ title: 'Problem Solving & Data Analysis', desc: 'Ratios, percentages, and data interpretation' });
+        topics.push({ title: 'Passport to Advanced Math', desc: 'Quadratics, polynomials, and exponentials' });
+        topics.push({ title: 'Additional Topics', desc: 'Geometry, trigonometry, and complex numbers' });
+      }
+      if (tags.some(function(t){return t.toLowerCase().includes('reading') || t.toLowerCase().includes('writing')})) {
+        topics.push({ title: 'Reading Comprehension', desc: 'Main idea, evidence support, and inference' });
+        topics.push({ title: 'Vocabulary in Context', desc: 'Word meaning from passage clues' });
+        topics.push({ title: 'Grammar & Usage', desc: 'Sentence structure, punctuation, and conventions' });
+        topics.push({ title: 'Expression of Ideas', desc: 'Organization, development, and effective language' });
+      }
+      if (!topics.length) {
+        topics.push({ title: 'Introduction & Overview', desc: 'Course objectives and SAT overview' });
+        topics.push({ title: 'Core Concepts', desc: 'Key principles and foundational knowledge' });
+        topics.push({ title: 'Practice & Application', desc: 'Worked examples and practice problems' });
+        topics.push({ title: 'Test Strategy', desc: 'Time management and test-day tips' });
+        topics.push({ title: 'Review & Assessment', desc: 'Final practice test and score analysis' });
+      }
+      el.innerHTML = topics.map(function (t, i) {
+        return '<div class="curriculum-item">' +
+          '<div class="item-num">' + (i + 1) + '</div>' +
+          '<div class="item-info"><h4>' + esc(t.title) + '</h4><p>' + esc(t.desc) + '</p></div>' +
+          '</div>';
+      }).join('');
+    }
+
+    async function loadCourseVideos(course) {
+      const el = document.getElementById('courseVideosList');
+      try {
+        const res = await api.get('/videos');
+        const videos = res.videos || res || [];
+        // Filter videos by tags that match course tags
+        const courseTags = (Array.isArray(course.tags) ? course.tags : []).map(function(t){return t.toLowerCase()});
+        const filtered = videos.filter(function (v) {
+          return courseTags.some(function(ct) {
+            return ct.includes((v.category||'').toLowerCase()) || (v.category||'').toLowerCase().includes(ct);
+          });
+        });
+        if (!filtered.length) {
+          el.innerHTML = '<p style="color:var(--text-secondary)">No videos linked to this course yet.</p>';
+          return;
+        }
+        el.innerHTML = filtered.map(function (v) {
+          const ytId = esc(v.youtube_id || '');
+          return '<div class="video-list-item" onclick="playCourseVideo(\'' + ytId + '\',\'' + esc(v.title).replace(/'/g, "\\'") + '\')">' +
+            '<img src="https://img.youtube.com/vi/' + ytId + '/mqdefault.jpg" alt="' + esc(v.title) + '" />' +
+            '<div class="vli-info"><h4>' + esc(v.title) + '</h4><p>' + esc(v.description || '') + '</p>' +
+            (v.duration ? '<p style="margin-top:4px"><i class="fas fa-clock"></i> ' + esc(v.duration) + '</p>' : '') +
+            '</div></div>';
+        }).join('');
+      } catch {
+        el.innerHTML = '<p style="color:var(--text-secondary)">Could not load videos.</p>';
+      }
+    }
+
+    function buildPracticeSets(course) {
+      const el = document.getElementById('coursePracticeList');
+      const tags = Array.isArray(course.tags) ? course.tags : [];
+      const sets = [];
+      if (tags.some(function(t){return t.toLowerCase().includes('math')})) {
+        sets.push({ title: 'Algebra Practice Set', desc: '20 questions covering linear equations and inequalities', link: 'practice-sets.html' });
+        sets.push({ title: 'Advanced Math Practice Set', desc: '20 questions on quadratics and advanced functions', link: 'practice-sets.html' });
+        sets.push({ title: 'Data Analysis Quiz', desc: '15 questions on statistics and data interpretation', link: 'practice-sets.html' });
+      }
+      if (tags.some(function(t){return t.toLowerCase().includes('reading') || t.toLowerCase().includes('writing')})) {
+        sets.push({ title: 'Reading Comprehension Set', desc: '15 passage-based questions', link: 'practice-sets.html' });
+        sets.push({ title: 'Grammar & Writing Quiz', desc: '20 questions on conventions and expression', link: 'practice-sets.html' });
+      }
+      if (!sets.length) {
+        sets.push({ title: 'General SAT Practice', desc: '25 mixed-topic questions', link: 'practice-sets.html' });
+        sets.push({ title: 'Full-Length Practice Test', desc: 'Simulated full SAT exam with timing', link: 'practice-sets.html' });
+      }
+      el.innerHTML = sets.map(function (s) {
+        return '<div class="practice-card">' +
+          '<h4>' + esc(s.title) + '</h4>' +
+          '<p>' + esc(s.desc) + '</p>' +
+          '<a href="' + s.link + '" class="btn btn-outline btn-sm" style="margin-top:12px"><i class="fas fa-play"></i> Start Practice</a>' +
+          '</div>';
+      }).join('');
+    }
+
+    async function requestJoin() {
+      const user = typeof getUser === 'function' ? getUser() : null;
+      if (!user) { window.location.href = 'login.html'; return; }
+      try {
+        await api.post('/courses/' + courseId + '/join-request', {});
+        document.getElementById('courseAction').innerHTML = '<span style="color:#f59e0b;font-weight:600"><i class="fas fa-clock"></i> Request submitted – pending approval</span>';
+      } catch (err) {
+        alert(err.message || 'Failed to submit request');
+      }
+    }
+
+    function playCourseVideo(ytId, title) {
+      const user = typeof getUser === 'function' ? getUser() : null;
+      if (!user) { window.location.href = 'login.html'; return; }
+      const modal = document.getElementById('videoModal');
+      const iframe = document.getElementById('videoIframe');
+      const titleEl = document.getElementById('videoModalTitle');
+      iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(ytId) + '?autoplay=1&rel=0';
+      if (titleEl) titleEl.textContent = title;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCourseVideo() {
+      const modal = document.getElementById('videoModal');
+      const iframe = document.getElementById('videoIframe');
+      if (modal) modal.classList.add('hidden');
+      if (iframe) iframe.src = '';
+      document.body.style.overflow = '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      loadCourseDetail();
+      const overlay = document.getElementById('videoModal');
+      if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) closeCourseVideo(); });
+    });
+  </script>
+</body>
+</html>

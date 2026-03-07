@@ -1,34 +1,93 @@
 /* ── VIDEO-LESSONS.JS ── */
 
+let allVideos = [];
+let currentFilter = 'all';
+
+async function loadVideos() {
+  const grid = document.getElementById('videoGrid');
+  try {
+    const res = await api.get('/videos');
+    allVideos = res.videos || res || [];
+    renderVideoGrid(allVideos);
+  } catch {
+    grid.innerHTML = '<p style="color:var(--text-secondary)">Could not load videos.</p>';
+  }
+}
+
+function escapeVideoHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function renderVideoGrid(videos) {
+  const grid = document.getElementById('videoGrid');
+  const noResults = document.getElementById('noResults');
+  if (!videos.length) {
+    grid.innerHTML = '<p style="color:var(--text-secondary)">No videos available yet.</p>';
+    if (noResults) noResults.classList.add('hidden');
+    return;
+  }
+  grid.innerHTML = videos.map(function (v) {
+    const cat = (v.category || 'math').toLowerCase();
+    const ytId = escapeVideoHtml(v.youtube_id || '');
+    const title = escapeVideoHtml(v.title || 'Untitled');
+    const desc = escapeVideoHtml(v.description || '');
+    const dur = escapeVideoHtml(v.duration || '');
+    return '<div class="video-card" data-cat="' + cat + '" data-title="' + title + '">' +
+      '<div class="video-thumb" onclick="openVideo(\'' + ytId + '\',\'' + title.replace(/'/g, "\\'") + '\')">' +
+        '<img src="https://img.youtube.com/vi/' + ytId + '/mqdefault.jpg" alt="' + title + '" />' +
+        '<div class="play-overlay"><i class="fas fa-play-circle"></i></div>' +
+        (dur ? '<span class="video-duration">' + dur + '</span>' : '') +
+      '</div>' +
+      '<div class="video-info">' +
+        '<span class="video-tag ' + cat + '">' + cat.charAt(0).toUpperCase() + cat.slice(1) + '</span>' +
+        '<h3>' + title + '</h3>' +
+        '<p>' + desc + '</p>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  if (noResults) noResults.classList.add('hidden');
+  // Re-apply guest lock overlays
+  const user = typeof getUser === 'function' ? getUser() : null;
+  if (!user) addGuestLocks();
+}
+
+function addGuestLocks() {
+  document.querySelectorAll('.video-thumb').forEach(function (thumb) {
+    if (thumb.querySelector('.lock-overlay')) return;
+    const lock = document.createElement('div');
+    lock.className = 'lock-overlay';
+    lock.style.cssText = 'position:absolute;inset:0;background:rgba(10,20,50,.55);display:flex;align-items:center;justify-content:center;border-radius:inherit;';
+    lock.innerHTML = '<i class="fas fa-lock" style="font-size:2rem;color:#fff;"></i>';
+    thumb.style.position = 'relative';
+    thumb.appendChild(lock);
+  });
+}
+
 function filterLessons() {
   const query = document.getElementById('lessonSearch').value.toLowerCase();
-  const cards = document.querySelectorAll('.video-card');
-  let visible = 0;
-  cards.forEach(function (card) {
-    const title = (card.dataset.title || '').toLowerCase();
-    const infoText = card.querySelector('.video-info')?.textContent.toLowerCase() || '';
-    const matches = title.includes(query) || infoText.includes(query);
-    card.style.display = matches ? '' : 'none';
-    if (matches) visible++;
-  });
+  let filtered = allVideos;
+  if (currentFilter !== 'all') {
+    filtered = filtered.filter(function (v) { return (v.category || '').toLowerCase() === currentFilter; });
+  }
+  if (query) {
+    filtered = filtered.filter(function (v) {
+      return (v.title || '').toLowerCase().includes(query) || (v.description || '').toLowerCase().includes(query);
+    });
+  }
+  renderVideoGrid(filtered);
   const noResults = document.getElementById('noResults');
-  if (noResults) noResults.classList.toggle('hidden', visible > 0);
+  if (noResults) noResults.classList.toggle('hidden', filtered.length > 0);
 }
 
 function filterByCategory(btn, cat) {
   document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
   btn.classList.add('active');
-  document.querySelectorAll('.video-card').forEach(function (card) {
-    if (cat === 'all' || card.dataset.cat === cat) {
-      card.style.display = '';
-    } else {
-      card.style.display = 'none';
-    }
-  });
+  currentFilter = cat;
   const search = document.getElementById('lessonSearch');
   if (search) search.value = '';
-  const noResults = document.getElementById('noResults');
-  if (noResults) noResults.classList.add('hidden');
+  filterLessons();
 }
 
 function openVideo(videoId, title) {
@@ -101,6 +160,11 @@ function logActivity(type, title) {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
+  loadVideos();
+
+  const user = typeof getUser === 'function' ? getUser() : null;
+  if (!user) document.getElementById('guestBanner').style.display = 'block';
+
   const overlay = document.getElementById('videoModal');
   if (overlay) {
     overlay.addEventListener('click', function (e) {

@@ -32,6 +32,9 @@ const paymentsRoutes      = require('./routes/payments');
 const notificationsRoutes = require('./routes/notifications');
 const materialsRoutes     = require('./routes/materials');
 const profileRoutes       = require('./routes/profile');
+const messagesRoutes      = require('./routes/messages');
+const videosRoutes        = require('./routes/videos');
+const chatRoutes          = require('./routes/chat');
 
 const app  = express();
 const PORT = process.env.PORT || 3000;
@@ -48,7 +51,7 @@ app.use(helmet({
       scriptSrcAttr: ["'unsafe-inline'"],   // allow onclick/onsubmit handlers
       frameSrc:      ["'self'", 'https://js.stripe.com', 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
       imgSrc:        ["'self'", 'data:', 'https:', 'blob:'],
-      connectSrc:    ["'self'", 'https://api.stripe.com'],
+      connectSrc:    ["'self'", 'https://api.stripe.com', 'https://generativelanguage.googleapis.com'],
       styleSrc:      ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
       fontSrc:       ["'self'", 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
     },
@@ -92,6 +95,9 @@ app.use('/api/payments',      paymentsRoutes);
 app.use('/api/notifications', notificationsRoutes);
 app.use('/api/materials',     materialsRoutes);
 app.use('/api/profile',       profileRoutes);
+app.use('/api/messages',      messagesRoutes);
+app.use('/api/videos',        videosRoutes);
+app.use('/api/chat',          chatRoutes);
 
 // ── Health check ─────────────────────────────────────────────
 app.get('/api/health', (_req, res) => res.json({ status: 'ok', ts: Date.now() }));

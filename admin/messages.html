@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Messages — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+<style>
+  .msg-layout { display: flex; gap: 0; height: calc(100vh - 80px); }
+  .convo-list { width: 320px; border-right: 1px solid var(--border); overflow-y: auto; flex-shrink: 0; }
+  .convo-item { padding: 14px 18px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background .15s; }
+  .convo-item:hover, .convo-item.active { background: var(--primary-light, #eff6ff); }
+  .convo-item h4 { margin: 0; font-size: .92rem; }
+  .convo-item p { margin: 4px 0 0; font-size: .78rem; color: var(--text-muted); }
+  .convo-item .unread-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); margin-right: 6px; }
+  .convo-detail { flex: 1; display: flex; flex-direction: column; }
+  .convo-header { padding: 16px 24px; border-bottom: 1px solid var(--border); }
+  .convo-header h3 { margin: 0; }
+  .convo-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .msg-bubble { max-width: 75%; padding: 12px 16px; border-radius: 12px; font-size: .9rem; line-height: 1.5; }
+  .msg-bubble.student { background: var(--bg-alt); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg-bubble.admin { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg-bubble .msg-meta { font-size: .72rem; margin-top: 6px; opacity: .7; }
+  .msg-bubble .msg-subject { font-weight: 600; margin-bottom: 4px; }
+  .reply-bar { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 12px; }
+  .reply-bar textarea { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-family: inherit; font-size: .9rem; resize: none; background: var(--bg); color: var(--text); }
+  .no-convo { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--text-muted); font-size: 1.1rem; }
+  @media(max-width:768px) {
+    .convo-list { width: 100%; }
+    .convo-detail { display: none; }
+    .msg-layout.detail-open .convo-list { display: none; }
+    .msg-layout.detail-open .convo-detail { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><h2>SAT Prep Admin</h2><p>Management Panel</p></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+    <a href="users.html"     class="nav-item"><span class="icon">👥</span> Users</a>
+    <a href="courses.html"   class="nav-item"><span class="icon">📚</span> Courses</a>
+    <a href="videos.html"    class="nav-item"><span class="icon">🎬</span> Videos</a>
+    <a href="materials.html" class="nav-item"><span class="icon">📖</span> Materials</a>
+    <a href="requests.html"  class="nav-item"><span class="icon">📋</span> Requests</a>
+    <a href="payments.html"  class="nav-item"><span class="icon">💳</span> Payments</a>
+    <a href="messages.html"  class="nav-item active"><span class="icon">💬</span> Messages</a>
+    <hr style="border-color:var(--border);margin:.5rem 1.25rem" />
+    <a href="/" class="nav-item" target="_blank"><span class="icon">🌐</span> View Site</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-badge" id="adminBadge">
+      <span style="font-size:1.4rem">👤</span>
+      <div class="admin-badge-info">
+        <strong class="admin-name"></strong>
+        <span class="admin-email"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏏</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main" style="padding:0;display:flex;flex-direction:column">
+  <header class="topbar">
+    <h1>Messages</h1>
+  </header>
+
+  <div class="msg-layout" id="msgLayout">
+    <div class="convo-list" id="convoList">
+      <div class="empty-state" style="padding:40px"><div class="spinner"></div></div>
+    </div>
+    <div class="convo-detail" id="convoDetail">
+      <div class="no-convo" id="noConvo">Select a conversation</div>
+      <div class="convo-header hidden" id="convoHeader"><h3 id="convoTitle"></h3></div>
+      <div class="convo-messages hidden" id="convoMessages"></div>
+      <div class="reply-bar hidden" id="replyBar">
+        <textarea id="replyText" rows="2" placeholder="Type your reply…"></textarea>
+        <button class="btn btn-primary" onclick="sendReply()">Send</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+  const { user } = requireAdminAuth();
+  renderAdminBadge(user);
+
+  let conversations = [];
+  let activeUserId = null;
+
+  async function loadConversations() {
+    try {
+      const d = await adminFetch('/messages/admin/conversations');
+      conversations = d.conversations || [];
+      renderConvoList();
+    } catch (err) {
+      document.getElementById('convoList').innerHTML =
+        '<div class="empty-state" style="color:var(--red)">' + escHtml(err.message) + '</div>';
+    }
+  }
+
+  function renderConvoList() {
+    const el = document.getElementById('convoList');
+    if (!conversations.length) {
+      el.innerHTML = '<div class="empty-state"><div class="icon">💬</div>No messages yet</div>';
+      return;
+    }
+    el.innerHTML = conversations.map(function (c) {
+      const unread = c.unread_count > 0;
+      return '<div class="convo-item' + (c.user_id === activeUserId ? ' active' : '') + '" onclick="openConvo(\'' + c.user_id + '\',\'' + escHtml(c.user_name).replace(/'/g, "\\'") + '\')">' +
+        '<h4>' + (unread ? '<span class="unread-dot"></span>' : '') + escHtml(c.user_name) + '</h4>' +
+        '<p>' + escHtml(c.user_email) + '</p>' +
+        (unread ? '<p style="color:var(--primary);font-weight:600;font-size:.78rem">' + c.unread_count + ' unread</p>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  async function openConvo(userId, userName) {
+    activeUserId = userId;
+    document.getElementById('msgLayout').classList.add('detail-open');
+    document.getElementById('noConvo').classList.add('hidden');
+    document.getElementById('convoHeader').classList.remove('hidden');
+    document.getElementById('convoMessages').classList.remove('hidden');
+    document.getElementById('replyBar').classList.remove('hidden');
+    document.getElementById('convoTitle').textContent = userName;
+
+    renderConvoList(); // highlight active
+
+    try {
+      const d = await adminFetch('/messages/admin/user/' + userId);
+      const msgs = d.messages || [];
+      const el = document.getElementById('convoMessages');
+      if (!msgs.length) {
+        el.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:40px">No messages</div>';
+        return;
+      }
+      el.innerHTML = msgs.map(function (m) {
+        const isAdmin = m.sender_role === 'admin';
+        return '<div class="msg-bubble ' + (isAdmin ? 'admin' : 'student') + '">' +
+          (m.subject ? '<div class="msg-subject">' + escHtml(m.subject) + '</div>' : '') +
+          '<div>' + escHtml(m.body) + '</div>' +
+          '<div class="msg-meta">' + new Date(m.created_at * 1000).toLocaleString() + '</div>' +
+          '</div>';
+      }).join('');
+      el.scrollTop = el.scrollHeight;
+    } catch (err) {
+      document.getElementById('convoMessages').innerHTML =
+        '<div style="color:var(--red);padding:20px">' + escHtml(err.message) + '</div>';
+    }
+  }
+
+  async function sendReply() {
+    if (!activeUserId) return;
+    const textarea = document.getElementById('replyText');
+    const body = textarea.value.trim();
+    if (!body) return;
+    try {
+      await adminFetch('/messages/admin/user/' + activeUserId, {
+        method: 'POST',
+        body: JSON.stringify({ body: body })
+      });
+      textarea.value = '';
+      openConvo(activeUserId, document.getElementById('convoTitle').textContent);
+      loadConversations(); // refresh unread counts
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  // Enter to send
+  document.getElementById('replyText').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendReply(); }
+  });
+
+  loadConversations();
+</script>
+</body>
+</html>

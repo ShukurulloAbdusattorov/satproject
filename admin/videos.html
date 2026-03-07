@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Videos — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><h2>SAT Prep Admin</h2><p>Management Panel</p></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+    <a href="users.html"     class="nav-item"><span class="icon">👥</span> Users</a>
+    <a href="courses.html"   class="nav-item"><span class="icon">📚</span> Courses</a>
+    <a href="videos.html"    class="nav-item active"><span class="icon">🎬</span> Videos</a>
+    <a href="materials.html" class="nav-item"><span class="icon">📖</span> Materials</a>
+    <a href="requests.html"  class="nav-item"><span class="icon">📋</span> Requests</a>
+    <a href="payments.html"  class="nav-item"><span class="icon">💳</span> Payments</a>
+    <a href="messages.html"  class="nav-item"><span class="icon">💬</span> Messages</a>
+    <hr style="border-color:var(--border);margin:.5rem 1.25rem" />
+    <a href="/" class="nav-item" target="_blank"><span class="icon">🌐</span> View Site</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-badge" id="adminBadge">
+      <span style="font-size:1.4rem">👤</span>
+      <div class="admin-badge-info">
+        <strong class="admin-name"></strong>
+        <span class="admin-email"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏏</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <h1>Video Lessons</h1>
+    <button class="btn btn-primary" onclick="openVideoModal()">+ Add Video</button>
+  </header>
+
+  <div class="page-body">
+    <div id="videosGrid" class="data-table-wrap">
+      <div class="empty-state"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Video Modal -->
+<div class="modal-overlay hidden" id="videoModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Add Video</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalAlert" class="alert alert-error hidden"></div>
+    <form id="videoForm">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="v-title" placeholder="Video title" required />
+      </div>
+      <div class="form-group">
+        <label>YouTube Video ID *</label>
+        <input type="text" id="v-youtube" placeholder="e.g. dQw4w9WgXcQ" required />
+        <small style="color:var(--text-muted)">The ID from the YouTube URL (after v= or youtu.be/)</small>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="v-category">
+            <option value="math">Math</option>
+            <option value="reading">Reading & Writing</option>
+            <option value="strategy">Strategy</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Duration</label>
+          <input type="text" id="v-duration" placeholder="e.g. 15:30" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="v-description" placeholder="Brief description…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="v-published" checked style="width:auto;margin-right:.5rem" />
+          Published (visible to students)
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Save Video</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+  const { user } = requireAdminAuth();
+  renderAdminBadge(user);
+
+  let videos = [];
+  let editingId = null;
+
+  async function loadVideos() {
+    try {
+      const d = await adminFetch('/videos/admin/all');
+      videos = d.videos || d || [];
+      renderVideos();
+    } catch (err) {
+      document.getElementById('videosGrid').innerHTML =
+        '<div class="empty-state" style="color:var(--red)">' + escHtml(err.message) + '</div>';
+    }
+  }
+
+  function renderVideos() {
+    const wrap = document.getElementById('videosGrid');
+    if (!videos.length) {
+      wrap.innerHTML = '<div class="empty-state"><div class="icon">🎬</div>No videos yet. Add one!</div>';
+      return;
+    }
+    wrap.innerHTML = '<table class="data-table"><thead><tr>' +
+      '<th>Thumbnail</th><th>Title</th><th>Category</th><th>Duration</th><th>Published</th><th>Actions</th>' +
+      '</tr></thead><tbody>' +
+      videos.map(function (v) {
+        return '<tr>' +
+          '<td><img src="https://img.youtube.com/vi/' + escHtml(v.youtube_id) + '/default.jpg" style="width:80px;border-radius:6px" /></td>' +
+          '<td><strong>' + escHtml(v.title) + '</strong><br><small style="color:var(--text-muted)">' + escHtml(v.description || '').substring(0, 60) + '</small></td>' +
+          '<td><span class="status-badge status-' + (v.category || 'math') + '">' + escHtml(v.category || '') + '</span></td>' +
+          '<td>' + escHtml(v.duration || '—') + '</td>' +
+          '<td>' + (v.is_published ? '<span class="status-badge status-approved">Yes</span>' : '<span class="status-badge status-rejected">No</span>') + '</td>' +
+          '<td><div style="display:flex;gap:.4rem">' +
+            '<button class="btn btn-ghost btn-sm" onclick="openVideoModal(' + v.id + ')">✏️</button>' +
+            '<button class="btn btn-danger btn-sm" onclick="deleteVideo(' + v.id + ',\'' + escHtml(v.title).replace(/'/g, "\\'") + '\')">🗑</button>' +
+          '</div></td>' +
+        '</tr>';
+      }).join('') +
+      '</tbody></table>';
+  }
+
+  function openVideoModal(id) {
+    editingId = id || null;
+    document.getElementById('modalTitle').textContent = id ? 'Edit Video' : 'Add Video';
+    document.getElementById('modalAlert').classList.add('hidden');
+
+    if (id) {
+      const v = videos.find(function (x) { return x.id === id; });
+      if (!v) return;
+      document.getElementById('v-title').value = v.title;
+      document.getElementById('v-youtube').value = v.youtube_id;
+      document.getElementById('v-category').value = v.category || 'math';
+      document.getElementById('v-duration').value = v.duration || '';
+      document.getElementById('v-description').value = v.description || '';
+      document.getElementById('v-published').checked = !!v.is_published;
+    } else {
+      document.getElementById('videoForm').reset();
+      document.getElementById('v-published').checked = true;
+    }
+    document.getElementById('videoModal').classList.remove('hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('videoModal').classList.add('hidden');
+    editingId = null;
+  }
+
+  document.getElementById('videoForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveBtn');
+    const alert = document.getElementById('modalAlert');
+    alert.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    const payload = {
+      title: document.getElementById('v-title').value.trim(),
+      youtube_id: document.getElementById('v-youtube').value.trim(),
+      category: document.getElementById('v-category').value,
+      duration: document.getElementById('v-duration').value.trim(),
+      description: document.getElementById('v-description').value.trim(),
+      is_published: document.getElementById('v-published').checked
+    };
+
+    try {
+      if (editingId) {
+        await adminFetch('/videos/' + editingId, { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('Video updated!');
+      } else {
+        await adminFetch('/videos', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Video added!');
+      }
+      closeModal();
+      loadVideos();
+    } catch (err) {
+      alert.textContent = err.message;
+      alert.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Save Video';
+    }
+  });
+
+  async function deleteVideo(id, title) {
+    if (!confirm('Delete "' + title + '"? This cannot be undone.')) return;
+    try {
+      await adminFetch('/videos/' + id, { method: 'DELETE' });
+      showToast('Video deleted.');
+      loadVideos();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  }
+
+  loadVideos();
+</script>
+</body>
+</html>

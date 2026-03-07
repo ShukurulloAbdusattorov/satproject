@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages – SAT Prep Academy</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .msg-container { max-width: 800px; margin: 0 auto; }
+    .msg-thread { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; padding: 20px 0; min-height: 200px; }
+    .msg-bubble { max-width: 75%; padding: 14px 18px; border-radius: 14px; font-size: .92rem; line-height: 1.6; }
+    .msg-bubble.student { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-bubble.admin { background: var(--bg-card); border: 1px solid var(--border); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg-bubble .msg-subject { font-weight: 700; margin-bottom: 4px; }
+    .msg-bubble .msg-meta { font-size: .72rem; margin-top: 6px; opacity: .7; }
+    .compose-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    .compose-card h3 { margin: 0 0 16px; }
+    .compose-card .form-group { margin-bottom: 14px; }
+    .compose-card label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .88rem; }
+    .compose-card input, .compose-card textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: .92rem; background: var(--bg-alt); color: var(--text); box-sizing: border-box; }
+    .compose-card textarea { resize: vertical; min-height: 80px; }
+    .empty-msg { text-align: center; padding: 48px 20px; color: var(--text-secondary); }
+    .empty-msg i { font-size: 3rem; display: block; margin-bottom: 16px; opacity: .3; }
+  </style>
+</head>
+<body>
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo"><i class="fas fa-graduation-cap"></i><span>SAT Prep Academy</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="overview.html">Overview</a></li>
+        <li><a href="video-lessons.html">Video Lessons</a></li>
+        <li><a href="practice-sets.html">Practice Sets</a></li>
+        <li><a href="courses.html">Courses</a></li>
+        <li><a href="materials.html">Materials</a></li>
+        <li><a href="messages.html" class="active">Messages</a></li>
+      </ul>
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon" id="themeIcon"></i></button>
+        <div class="auth-buttons" id="authButtons">
+          <a href="login.html" class="btn btn-outline">Log In</a>
+          <a href="login.html?signup=true" class="btn btn-primary">Sign Up</a>
+        </div>
+        <div class="user-menu hidden" id="userMenu">
+          <img src="" alt="Avatar" class="user-avatar" id="userAvatar" />
+          <span id="userName"></span>
+          <a href="profile.html" class="btn btn-outline btn-sm"><i class="fas fa-user"></i></a>
+          <button class="btn btn-outline btn-sm" onclick="signOut()">Sign Out</button>
+        </div>
+        <button class="hamburger" id="hamburger"><i class="fas fa-bars"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>My <span class="gradient-text">Messages</span></h1>
+      <p>Private conversations with the admin team — ask questions, request courses, or share feedback</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container msg-container">
+      <div id="loginPrompt" style="display:none;text-align:center;padding:40px">
+        <p>Please log in to send messages.</p>
+        <a href="login.html" class="btn btn-primary" style="margin-top:12px">Log In</a>
+      </div>
+
+      <div id="msgContent" style="display:none">
+        <!-- Compose new message -->
+        <div class="compose-card" id="composeCard">
+          <h3><i class="fas fa-pen" style="margin-right:8px"></i>New Message</h3>
+          <form id="composeForm">
+            <div class="form-group">
+              <label>Subject</label>
+              <input type="text" id="msgSubject" placeholder="e.g. Course request, Feedback, Question…" required />
+            </div>
+            <div class="form-group">
+              <label>Message</label>
+              <textarea id="msgBody" placeholder="Write your message here…" rows="4" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Send Message</button>
+          </form>
+        </div>
+
+        <!-- Thread -->
+        <div style="margin-top:32px">
+          <h3 style="margin-bottom:4px">Conversation History</h3>
+          <p style="font-size:.85rem;color:var(--text-secondary);margin-bottom:16px">Your private messages with the admin team</p>
+          <div id="msgThread">
+            <div class="empty-msg"><i class="fas fa-comments"></i>No messages yet. Send one above!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom"><p>&copy; 2026 SAT Prep Academy. All rights reserved. | <a href="index.html">Home</a></p></div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script>
+    function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const user = typeof getUser === 'function' ? getUser() : null;
+      if (!user) {
+        document.getElementById('loginPrompt').style.display = '';
+        return;
+      }
+      document.getElementById('msgContent').style.display = '';
+      loadMessages();
+    });
+
+    async function loadMessages() {
+      try {
+        const d = await api.get('/messages');
+        const msgs = d.messages || [];
+        const el = document.getElementById('msgThread');
+        if (!msgs.length) {
+          el.innerHTML = '<div class="empty-msg"><i class="fas fa-comments"></i>No messages yet. Send one above!</div>';
+          return;
+        }
+        el.innerHTML = '<div class="msg-thread">' + msgs.map(function (m) {
+          const isAdmin = m.sender_role === 'admin';
+          return '<div class="msg-bubble ' + (isAdmin ? 'admin' : 'student') + '">' +
+            (m.subject ? '<div class="msg-subject">' + esc(m.subject) + '</div>' : '') +
+            '<div>' + esc(m.body) + '</div>' +
+            '<div class="msg-meta">' + (isAdmin ? 'Admin' : 'You') + ' · ' + new Date(m.created_at * 1000).toLocaleString() + '</div>' +
+            '</div>';
+        }).join('') + '</div>';
+      } catch (err) {
+        document.getElementById('msgThread').innerHTML =
+          '<p style="color:#ef4444">Failed to load messages: ' + esc(err.message) + '</p>';
+      }
+    }
+
+    document.getElementById('composeForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const subjectEl = document.getElementById('msgSubject');
+      const bodyEl = document.getElementById('msgBody');
+      const subject = subjectEl.value.trim();
+      const body = bodyEl.value.trim();
+      if (!subject || !body) return;
+
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        await api.post('/messages', { subject: subject, body: body });
+        subjectEl.value = '';
+        bodyEl.value = '';
+        loadMessages();
+      } catch (err) {
+        alert(err.message || 'Failed to send message');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Message';
+      }
+    });
+  </script>
+</body>
+</html>

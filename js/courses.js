@@ -69,7 +69,10 @@ function buildCourseCard(course, enrollment) {
         </div>
         <div class="course-tags">${tags.map(t=>`<span class="video-tag">${escapeHtml(t)}</span>`).join('')}</div>
         ${enrollmentStatusHtml(es)}
-        ${actionBtn}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${actionBtn}
+          <a href="course.html?id=${course.id}" class="btn btn-outline btn-full mt-12" style="text-decoration:none;text-align:center"><i class="fas fa-eye"></i> View Details</a>
+        </div>
       </div>
     </div>`;
 }
@@ -182,13 +185,3 @@ document.addEventListener('DOMContentLoaded', function () {
   if (overlay) overlay.addEventListener('click', e => { if (e.target === overlay) closeCourseModal(); });
   loadAndRenderCourses();
 });
-
-function escapeHtml(str) {
-  if (typeof str !== 'string') return '';
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#x27;');
-}
