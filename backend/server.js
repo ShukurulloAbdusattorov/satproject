@@ -25,7 +25,7 @@ app.use(helmet({
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc:  ["'self'", "'unsafe-inline'", 'https://js.stripe.com', 'https://www.youtube.com'],
-      frameSrc:   ["'self'", 'https://js.stripe.com', 'https://www.youtube.com'],
+      frameSrc:   ["'self'", 'https://js.stripe.com', 'https://www.youtube.com', 'https://www.youtube-nocookie.com'],
       imgSrc:     ["'self'", 'data:', 'https:', 'blob:'],
       connectSrc: ["'self'", 'https://api.stripe.com'],
       styleSrc:   ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],

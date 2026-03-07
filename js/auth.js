@@ -65,19 +65,21 @@ async function handleEmailLogin(e) {
   if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
 
   try {
-    const data = await (await fetch('/api/auth/login', {
+    const res  = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify({ email, password }),
-    })).json().then(d => { if (!d.token) throw new Error(d.error || 'Login failed.'); return d; });
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed. Please try again.');
 
     localStorage.setItem('sat_token', data.token);
     localStorage.setItem('sat_user',  JSON.stringify(data.user));
     showAuthMessage('Welcome back, ' + (data.user.name || email) + '!', 'success');
-    setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
   } catch (err) {
-    showAuthMessage(err.message, 'error');
+    showAuthMessage(err.message || 'Login failed. Check your connection.', 'error');
     if (btn) { btn.disabled = false; btn.textContent = 'Log In'; }
   }
 }
@@ -124,7 +126,9 @@ function showAuthMessage(text, type) {
   el.textContent = text;
   el.className = 'auth-message ' + type;
   el.classList.remove('hidden');
-  setTimeout(() => { el.classList.add('hidden'); }, 5000);
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  clearTimeout(el._timer);
+  el._timer = setTimeout(() => { el.classList.add('hidden'); }, 7000);
 }
 
 /* ── TOGGLE PASSWORD VISIBILITY ── */

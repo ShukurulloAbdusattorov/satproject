@@ -33,6 +33,13 @@ function filterByCategory(btn, cat) {
 }
 
 function openVideo(videoId, title) {
+  // Require login
+  const user = typeof getUser === 'function' ? getUser() : null;
+  if (!user) {
+    document.getElementById('loginPromptModal').classList.remove('hidden');
+    return;
+  }
+
   const modal = document.getElementById('videoModal');
   const iframe = document.getElementById('videoIframe');
   const titleEl = document.getElementById('videoModalTitle');

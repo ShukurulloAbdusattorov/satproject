@@ -219,7 +219,9 @@ let answered = false;
 function startPractice(setId) {
   const user = typeof getUser === 'function' ? getUser() : null;
   if (!user) {
-    window.location.href = 'login.html';
+    const modal = document.getElementById('loginPromptModal');
+    if (modal) modal.classList.remove('hidden');
+    else window.location.href = 'login.html';
     return;
   }
 

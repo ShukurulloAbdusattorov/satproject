@@ -42,6 +42,15 @@
     </div>
   </section>
 
+  <!-- GUEST BANNER -->
+  <div id="guestBanner" style="display:none; background:#1a56db; color:#fff; text-align:center; padding:14px 24px; font-size:.95rem;">
+    <i class="fas fa-lock" style="margin-right:8px"></i>
+    <strong>Sign in to watch lessons.</strong>
+    <a href="login.html" style="color:#93c5fd; margin-left:12px; font-weight:700;">Log In</a>
+    <span style="margin:0 8px">·</span>
+    <a href="login.html?signup=true" style="color:#fcd34d; font-weight:700;">Create Free Account</a>
+  </div>
+
   <!-- FILTER BAR -->
   <section class="filter-section">
     <div class="container">
@@ -185,6 +194,20 @@
     </div>
   </section>
 
+  <!-- LOGIN PROMPT MODAL (shown to guests) -->
+  <div class="modal-overlay hidden" id="loginPromptModal">
+    <div class="modal" style="max-width:420px; text-align:center; padding:40px 32px;">
+      <div style="font-size:3rem; margin-bottom:16px;">🔒</div>
+      <h3 style="margin-bottom:8px;">Sign In to Watch</h3>
+      <p style="margin-bottom:28px;">Create a free account to access all 200+ SAT video lessons and track your progress.</p>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <a href="login.html?signup=true" class="btn btn-primary" style="justify-content:center;">Create Free Account</a>
+        <a href="login.html" class="btn btn-outline" style="justify-content:center;">Log In</a>
+      </div>
+      <button onclick="document.getElementById('loginPromptModal').classList.add('hidden')" style="background:none;border:none;cursor:pointer;margin-top:16px;color:var(--text-secondary);font-size:.85rem;">Maybe later</button>
+    </div>
+  </div>
+
   <!-- VIDEO MODAL -->
   <div class="modal-overlay hidden" id="videoModal">
     <div class="modal video-modal">
@@ -230,5 +253,21 @@
   <script src="js/nav.js"></script>
   <script src="js/comments.js"></script>
   <script src="js/video-lessons.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const user = typeof getUser === 'function' ? getUser() : null;
+      if (!user) {
+        document.getElementById('guestBanner').style.display = 'block';
+        // Add lock overlay to all video thumbnails
+        document.querySelectorAll('.video-thumb').forEach(function (thumb) {
+          const lock = document.createElement('div');
+          lock.style.cssText = 'position:absolute;inset:0;background:rgba(10,20,50,.55);display:flex;align-items:center;justify-content:center;border-radius:inherit;';
+          lock.innerHTML = '<i class="fas fa-lock" style="font-size:2rem;color:#fff;"></i>';
+          thumb.style.position = 'relative';
+          thumb.appendChild(lock);
+        });
+      }
+    });
+  </script>
 </body>
 </html>
