@@ -4,11 +4,11 @@ require('dotenv').config();
 const cluster       = require('cluster');
 const os            = require('os');
 
-// ── Cluster mode: one worker per CPU in production ───────────
-if (cluster.isPrimary && process.env.NODE_ENV === 'production') {
-  const numCPUs = os.cpus().length;
-  console.log(`Primary ${process.pid} starting ${numCPUs} workers`);
-  for (let i = 0; i < numCPUs; i++) cluster.fork();
+// ── Cluster mode: optional in production (set CLUSTER_WORKERS=0 to disable) ──
+const clusterWorkers = parseInt(process.env.CLUSTER_WORKERS ?? os.cpus().length, 10);
+if (cluster.isPrimary && process.env.NODE_ENV === 'production' && clusterWorkers > 1) {
+  console.log(`Primary ${process.pid} starting ${clusterWorkers} workers`);
+  for (let i = 0; i < clusterWorkers; i++) cluster.fork();
   cluster.on('exit', (worker, code, signal) => {
     console.warn(`Worker ${worker.process.pid} died (${signal || code}). Restarting...`);
     cluster.fork();
