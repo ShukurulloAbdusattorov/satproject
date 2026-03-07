@@ -7,8 +7,6 @@
   <link rel="stylesheet" href="css/styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <!-- Google Sign-In -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body class="auth-page">
   <div class="auth-wrapper">
@@ -47,14 +45,6 @@
           <h2>Welcome back</h2>
           <p class="auth-subtitle">Sign in to continue your SAT prep</p>
 
-          <!-- Google Sign-In Button -->
-          <button class="btn-google" id="googleLoginBtn" onclick="handleGoogleSignIn()">
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-            Continue with Google
-          </button>
-
-          <div class="divider"><span>or</span></div>
-
           <form id="loginEmailForm" onsubmit="handleEmailLogin(event)">
             <div class="form-group">
               <label for="loginEmail">Email Address</label>
@@ -87,13 +77,6 @@
         <div id="signupForm" class="hidden">
           <h2>Create account</h2>
           <p class="auth-subtitle">Start your SAT journey today — it's free!</p>
-
-          <button class="btn-google" id="googleSignupBtn" onclick="handleGoogleSignIn()">
-            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-            Sign Up with Google
-          </button>
-
-          <div class="divider"><span>or</span></div>
 
           <form id="signupEmailForm" onsubmit="handleEmailSignup(event)">
             <div class="form-group">
@@ -137,13 +120,6 @@
         <div id="authMessage" class="auth-message hidden"></div>
       </div>
     </div>
-  </div>
-
-  <!-- Google One Tap -->
-  <div id="g_id_onload"
-    data-client_id="YOUR_GOOGLE_CLIENT_ID"
-    data-callback="handleGoogleCredential"
-    data-auto_prompt="false">
   </div>
 
   <script src="js/theme.js"></script>

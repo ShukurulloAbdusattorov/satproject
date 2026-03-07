@@ -1,12 +1,5 @@
 /* ── AUTH.JS ──
-   Handles Google Sign-In (One Tap / GSI) and email/password
-   simulation using localStorage for demo purposes.
-
-   TO USE REAL GOOGLE SIGN-IN:
-   1. Create a project at https://console.developers.google.com
-   2. Enable Google Sign-In API and create an OAuth 2.0 Client ID
-   3. Replace 'YOUR_GOOGLE_CLIENT_ID' in login.html with your actual Client ID
-   4. Host the site on HTTPS (required by Google)
+   Email / password sign-up and login using localStorage.
    ──────────────────────────────────────────────────────── */
 
 const AUTH_KEY = 'sat_user';
@@ -84,54 +77,6 @@ function switchTab(tab) {
     loginTab.classList.remove('active');
     signupTab.classList.add('active');
   }
-}
-
-/* ── GOOGLE SIGN-IN ──
-   This is the callback for Google's GSI library.
-   When Google returns a credential JWT, we decode the payload
-   and save the user info to localStorage. ── */
-function handleGoogleCredential(response) {
-  try {
-    // Decode JWT payload (base64url)
-    const payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    const user = {
-      uid: payload.sub,
-      email: payload.email,
-      displayName: payload.name,
-      photoURL: payload.picture,
-      provider: 'google'
-    };
-    setUser(user);
-    showAuthMessage('Welcome, ' + user.displayName + '!', 'success');
-    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
-  } catch (e) {
-    showAuthMessage('Google sign-in failed. Please try again.', 'error');
-  }
-}
-
-/* ── DEMO GOOGLE SIGN-IN (button click fallback) ──
-   Since Google OAuth requires a real Client ID and HTTPS,
-   we provide a demo simulation for local testing. ── */
-function handleGoogleSignIn() {
-  // Check if real Google GSI is loaded and configured
-  if (window.google && typeof google.accounts !== 'undefined') {
-    try {
-      google.accounts.id.prompt();
-      return;
-    } catch (e) { /* Fall through to demo */ }
-  }
-
-  // Demo mode: simulate a Google account sign-in
-  const demoUser = {
-    uid: 'demo-google-uid-' + Date.now(),
-    email: 'demo.student@gmail.com',
-    displayName: 'Demo Student',
-    photoURL: 'https://ui-avatars.com/api/?name=Demo+Student&background=6C63FF&color=fff',
-    provider: 'google-demo'
-  };
-  setUser(demoUser);
-  showAuthMessage('Signed in as Demo Student (demo mode). Redirecting…', 'success');
-  setTimeout(() => { window.location.href = 'dashboard.html'; }, 1100);
 }
 
 /* ── EMAIL LOGIN ── */

@@ -365,16 +365,6 @@ p { color: var(--text-secondary); }
 .auth-card h2 { margin-bottom: 4px; }
 .auth-subtitle { font-size: 0.9rem; margin-bottom: 24px; }
 
-.btn-google {
-  width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px;
-  background: var(--bg-card); border: 2px solid var(--border);
-  border-radius: var(--radius-sm); padding: 12px;
-  font-size: 0.95rem; font-weight: 600; cursor: pointer; color: var(--text);
-  transition: all var(--transition);
-}
-.btn-google:hover { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-.btn-google img { width: 20px; height: 20px; }
-
 .divider {
   display: flex; align-items: center; gap: 12px;
   color: var(--text-secondary); font-size: 0.85rem;
