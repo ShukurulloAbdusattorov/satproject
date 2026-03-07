@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Join Requests — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><h2>SAT Prep Admin</h2><p>Management Panel</p></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+    <a href="users.html"     class="nav-item"><span class="icon">👥</span> Users</a>
+    <a href="courses.html"   class="nav-item"><span class="icon">📚</span> Courses</a>
+    <a href="requests.html"  class="nav-item active"><span class="icon">📋</span> Requests</a>
+    <a href="payments.html"  class="nav-item"><span class="icon">💳</span> Payments</a>
+    <hr style="border-color:var(--border);margin:.5rem 1.25rem" />
+    <a href="/" class="nav-item" target="_blank"><span class="icon">🌐</span> View Site</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-badge" id="adminBadge">
+      <span style="font-size:1.4rem">👤</span>
+      <div class="admin-badge-info">
+        <strong class="admin-name"></strong>
+        <span class="admin-email"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏏</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <h1>Join Requests</h1>
+    <button class="btn btn-ghost btn-sm" onclick="loadRequests()">↻ Refresh</button>
+  </header>
+
+  <div class="page-body">
+
+    <!-- Filter tabs -->
+    <div class="tabs">
+      <button class="tab active" data-filter="all"      onclick="setFilter('all',this)">All</button>
+      <button class="tab"        data-filter="pending"  onclick="setFilter('pending',this)">Pending <span id="pendingBadge" class="badge badge-pending" style="margin-left:.3rem"></span></button>
+      <button class="tab"        data-filter="approved" onclick="setFilter('approved',this)">Approved</button>
+      <button class="tab"        data-filter="rejected" onclick="setFilter('rejected',this)">Rejected</button>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Course</th>
+              <th>Requested</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="requestsBody">
+            <tr><td colspan="6" class="empty-state"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reject modal -->
+<div class="modal-overlay hidden" id="rejectModal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <h2>Reject Request</h2>
+      <button class="modal-close" onclick="closeRejectModal()">✕</button>
+    </div>
+    <p style="color:var(--text-muted);margin-bottom:1rem;font-size:.9rem">Optionally explain why this request was rejected. The student will see this note in their notification.</p>
+    <div class="form-group">
+      <label>Note (optional)</label>
+      <textarea id="rejectNote" placeholder="e.g. Payment not verified…"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeRejectModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirmRejectBtn" onclick="confirmReject()">Reject</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+  const { user } = requireAdminAuth();
+  renderAdminBadge(user);
+
+  let currentFilter = 'all';
+  let pendingRejectId = null;
+
+  async function loadRequests() {
+    const tbody = document.getElementById('requestsBody');
+    tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="spinner"></div></td></tr>';
+
+    try {
+      const d = await adminFetch(`/admin/enrollments?status=${currentFilter}`);
+      const { enrollments } = d;
+
+      // Update pending badge
+      const pb = document.getElementById('pendingBadge');
+      const pending = enrollments.filter(e => e.status === 'pending').length;
+      pb.textContent = pending || '';
+      pb.style.display = pending ? '' : 'none';
+
+      if (!enrollments.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="icon">📋</div>No requests found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = enrollments.map(e => {
+        const isPending = e.status === 'pending';
+        const hasPaid   = e.payment_status === 'paid' || e.paid_amount;
+        return `
+          <tr id="row-${e.id}">
+            <td>
+              <strong>${escHtml(e.user_name)}</strong><br>
+              <small class="text-muted">${escHtml(e.user_email)}</small>
+            </td>
+            <td>
+              ${escHtml(e.course_title)}<br>
+              <small class="text-muted">${e.is_free ? 'Free' : formatCurrency(e.price)}</small>
+            </td>
+            <td style="font-size:.8rem;white-space:nowrap">${formatDate(e.requested_at)}</td>
+            <td>
+              ${hasPaid
+                ? `<span class="badge badge-paid">💳 ${formatCurrency(e.paid_amount)} paid</span>
+                   ${e.card_last4 ? `<br><small class="text-muted">${escHtml(e.card_brand || 'card')} ••••${e.card_last4}</small>` : ''}`
+                : statusBadge(e.payment_status)}
+            </td>
+            <td>${statusBadge(e.status)}${e.admin_note ? `<br><small class="text-muted">Note: ${escHtml(e.admin_note)}</small>` : ''}</td>
+            <td>
+              ${isPending ? `
+                <button class="btn btn-success btn-sm" onclick="approveRequest('${e.id}')">✅ Approve</button>
+                <button class="btn btn-danger  btn-sm" onclick="openRejectModal('${e.id}')" style="margin-top:.3rem">❌ Reject</button>
+              ` : '—'}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="6" class="empty-state" style="color:var(--red)">${err.message}</td></tr>`;
+    }
+  }
+
+  async function approveRequest(id) {
+    if (!confirm('Approve this join request?')) return;
+    try {
+      await adminFetch(`/admin/enrollments/${id}/approve`, { method: 'PUT', body: JSON.stringify({ note: '' }) });
+      showToast('Request approved! Student notified.');
+      loadRequests();
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  function openRejectModal(id) {
+    pendingRejectId = id;
+    document.getElementById('rejectNote').value = '';
+    document.getElementById('rejectModal').classList.remove('hidden');
+  }
+
+  function closeRejectModal() {
+    document.getElementById('rejectModal').classList.add('hidden');
+    pendingRejectId = null;
+  }
+
+  async function confirmReject() {
+    if (!pendingRejectId) return;
+    const btn  = document.getElementById('confirmRejectBtn');
+    const note = document.getElementById('rejectNote').value.trim();
+    btn.disabled    = true;
+    btn.textContent = 'Rejecting…';
+    try {
+      await adminFetch(`/admin/enrollments/${pendingRejectId}/reject`, { method: 'PUT', body: JSON.stringify({ note }) });
+      showToast('Request rejected. Student notified.', 'error');
+      closeRejectModal();
+      loadRequests();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = 'Reject';
+    }
+  }
+
+  function setFilter(filter, el) {
+    currentFilter = filter;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    loadRequests();
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  loadRequests();
+  setInterval(loadRequests, 30_000); // auto-refresh
+</script>
+</body>
+</html>

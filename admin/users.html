@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Users — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><h2>SAT Prep Admin</h2><p>Management Panel</p></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+    <a href="users.html"     class="nav-item active"><span class="icon">👥</span> Users</a>
+    <a href="courses.html"   class="nav-item"><span class="icon">📚</span> Courses</a>
+    <a href="requests.html"  class="nav-item"><span class="icon">📋</span> Requests</a>
+    <a href="payments.html"  class="nav-item"><span class="icon">💳</span> Payments</a>
+    <hr style="border-color:var(--border);margin:.5rem 1.25rem" />
+    <a href="/" class="nav-item" target="_blank"><span class="icon">🌐</span> View Site</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-badge" id="adminBadge">
+      <span style="font-size:1.4rem">👤</span>
+      <div class="admin-badge-info">
+        <strong class="admin-name"></strong>
+        <span class="admin-email"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏏</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <h1>Students</h1>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search by name or email…" />
+      <button class="btn btn-primary btn-sm" onclick="loadUsers()">Search</button>
+    </div>
+  </header>
+
+  <div class="page-body">
+    <div class="card">
+      <div class="card-header">
+        <h2>All Registered Students</h2>
+        <span id="totalCount" style="font-size:.85rem;color:var(--text-muted)"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Joined</th>
+              <th>Last Login</th>
+              <th>Enrolled</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="8" class="empty-state"><div class="spinner"></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <!-- Pagination -->
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.75rem 1.5rem;border-top:1px solid var(--border)">
+        <button class="btn btn-ghost btn-sm" id="prevBtn" onclick="changePage(-1)">← Prev</button>
+        <span id="pageInfo" style="font-size:.85rem;color:var(--text-muted)">Page 1</span>
+        <button class="btn btn-ghost btn-sm" id="nextBtn" onclick="changePage(1)">Next →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+  const { user } = requireAdminAuth();
+  renderAdminBadge(user);
+
+  let currentPage = 1;
+  const LIMIT = 25;
+
+  async function loadUsers() {
+    const search = document.getElementById('searchInput').value.trim();
+    const tbody  = document.getElementById('usersBody');
+    tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><div class="spinner"></div></td></tr>';
+
+    try {
+      const d = await adminFetch(`/admin/users?search=${encodeURIComponent(search)}&page=${currentPage}&limit=${LIMIT}`);
+      document.getElementById('totalCount').textContent = `${d.total.toLocaleString()} total`;
+      document.getElementById('pageInfo').textContent   = `Page ${d.page}`;
+      document.getElementById('prevBtn').disabled       = d.page <= 1;
+      document.getElementById('nextBtn').disabled       = d.page * LIMIT >= d.total;
+
+      if (!d.users.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><div class="icon">👤</div>No students found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = d.users.map((u, i) => `
+        <tr>
+          <td style="color:var(--text-muted)">${(currentPage - 1) * LIMIT + i + 1}</td>
+          <td><strong>${escHtml(u.name)}</strong></td>
+          <td style="font-size:.85rem">${escHtml(u.email)}</td>
+          <td style="font-size:.8rem">${formatDate(u.created_at)}</td>
+          <td style="font-size:.8rem">${formatDate(u.last_login)}</td>
+          <td style="text-align:center">${u.enrolled_courses}</td>
+          <td>${u.is_active ? '<span class="badge badge-active">Active</span>' : '<span class="badge badge-rejected">Suspended</span>'}</td>
+          <td>
+            <button class="btn btn-sm ${u.is_active ? 'btn-danger' : 'btn-success'}"
+              onclick="toggleUser('${u.id}', ${u.is_active})">
+              ${u.is_active ? 'Suspend' : 'Restore'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="8" class="empty-state" style="color:var(--red)">${err.message}</td></tr>`;
+    }
+  }
+
+  async function toggleUser(id, isActive) {
+    if (!confirm(isActive ? 'Suspend this student?' : 'Restore this student?')) return;
+    try {
+      await adminFetch(`/admin/users/${id}/toggle`, { method: 'PATCH' });
+      showToast(isActive ? 'Student suspended.' : 'Student restored.');
+      loadUsers();
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  function changePage(delta) {
+    currentPage = Math.max(1, currentPage + delta);
+    loadUsers();
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  document.getElementById('searchInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { currentPage = 1; loadUsers(); }
+  });
+
+  loadUsers();
+</script>
+</body>
+</html>

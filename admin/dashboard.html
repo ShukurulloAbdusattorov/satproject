@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h2>SAT Prep Admin</h2>
+    <p>Management Panel</p>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="nav-item active"><span class="icon">📊</span> Dashboard</a>
+    <a href="users.html"     class="nav-item"><span class="icon">👥</span> Users</a>
+    <a href="courses.html"   class="nav-item"><span class="icon">📚</span> Courses</a>
+    <a href="requests.html"  class="nav-item"><span class="icon">📋</span> Requests</a>
+    <a href="payments.html"  class="nav-item"><span class="icon">💳</span> Payments</a>
+    <hr style="border-color:var(--border);margin:.5rem 1.25rem" />
+    <a href="/" class="nav-item" target="_blank"><span class="icon">🌐</span> View Site</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-badge" id="adminBadge">
+      <span style="font-size:1.4rem">👤</span>
+      <div class="admin-badge-info">
+        <strong class="admin-name"></strong>
+        <span class="admin-email"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏏</button>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <header class="topbar">
+    <h1>Dashboard</h1>
+    <span id="refreshTime" style="font-size:.8rem;color:var(--text-muted)"></span>
+  </header>
+
+  <div class="page-body">
+
+    <!-- Stats grid -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><div class="label">Total Students</div><div class="value" id="s-users">—</div></div>
+      <div class="stat-card blue"><div class="label">Courses</div><div class="value" id="s-courses">—</div></div>
+      <div class="stat-card yellow"><div class="label">Pending Requests</div><div class="value" id="s-pending">—</div></div>
+      <div class="stat-card green"><div class="label">Total Enrollments</div><div class="value" id="s-enrollments">—</div></div>
+      <div class="stat-card purple"><div class="label">Total Revenue</div><div class="value" id="s-revenue">—</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;flex-wrap:wrap">
+
+      <!-- Recent Requests -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Recent Join Requests</h2>
+          <a href="requests.html" class="btn btn-ghost btn-sm">View all →</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Course</th><th>Payment</th><th>Status</th></tr></thead>
+            <tbody id="recentRequests"><tr><td colspan="4" class="empty-state">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Users -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Recent Sign-Ups</h2>
+          <a href="users.html" class="btn btn-ghost btn-sm">View all →</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead>
+            <tbody id="recentUsers"><tr><td colspan="3" class="empty-state">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+  const { user } = requireAdminAuth();
+  renderAdminBadge(user);
+
+  async function loadStats() {
+    try {
+      const d = await adminFetch('/admin/stats');
+
+      document.getElementById('s-users').textContent       = d.totalUsers.toLocaleString();
+      document.getElementById('s-courses').textContent     = d.totalCourses.toLocaleString();
+      document.getElementById('s-pending').textContent     = d.pendingRequests.toLocaleString();
+      document.getElementById('s-enrollments').textContent = d.totalEnrollments.toLocaleString();
+      document.getElementById('s-revenue').textContent     = formatCurrency(d.totalRevenue);
+      document.getElementById('refreshTime').textContent   = 'Last updated: ' + new Date().toLocaleTimeString();
+
+      // Recent requests
+      const tbody = document.getElementById('recentRequests');
+      if (!d.recentRequests.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No requests yet.</td></tr>';
+      } else {
+        tbody.innerHTML = d.recentRequests.map(r => `
+          <tr>
+            <td>${r.user_name}<br><small class="text-muted">${r.user_email}</small></td>
+            <td>${r.course_title}</td>
+            <td>${statusBadge(r.payment_status)}</td>
+            <td>${statusBadge(r.status)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Recent users
+      const utbody = document.getElementById('recentUsers');
+      if (!d.recentUsers.length) {
+        utbody.innerHTML = '<tr><td colspan="3" class="empty-state">No students yet.</td></tr>';
+      } else {
+        utbody.innerHTML = d.recentUsers.map(u => `
+          <tr>
+            <td>${u.name}</td>
+            <td style="font-size:.8rem;color:var(--text-muted)">${u.email}</td>
+            <td style="font-size:.8rem">${formatDate(u.created_at)}</td>
+          </tr>
+        `).join('');
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  loadStats();
+  setInterval(loadStats, 30_000); // auto-refresh every 30 s
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Courses — Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo"><h2>SAT Prep Admin</h2><p>Management Panel</p></div>
+  <nav class="sidebar-nav">
+    <a href="dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+    <a href="users.html"     class="nav-item"><span class="icon">👥</span> Users</a>
+    <a href="courses.html"   class="nav-item active"><span class="icon">📚</span> Courses</a>
+    <a href="requests.html"  class="nav-item"><span class="icon">📋</span> Requests</a>
+    <a href="payments.html"  class="nav-item"><span class="icon">💳</span> Payments</a>
+    <hr style="border-color:var(--border);margin:.5rem 1.25rem" />
+    <a href="/" class="nav-item" target="_blank"><span class="icon">🌐</span> View Site</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-badge" id="adminBadge">
+      <span style="font-size:1.4rem">👤</span>
+      <div class="admin-badge-info">
+        <strong class="admin-name"></strong>
+        <span class="admin-email"></span>
+      </div>
+      <button class="logout-btn" onclick="logout()" title="Logout">⏏</button>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <h1>Courses</h1>
+    <button class="btn btn-primary" onclick="openCourseModal()">+ New Course</button>
+  </header>
+
+  <div class="page-body">
+    <div id="coursesGrid" class="course-grid">
+      <div class="empty-state"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Course Modal -->
+<div class="modal-overlay hidden" id="courseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">New Course</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+
+    <div id="modalAlert" class="alert alert-error hidden"></div>
+
+    <form id="courseForm">
+      <div class="form-group">
+        <label>Title *</label>
+        <input type="text" id="c-title" placeholder="Course title" required />
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea id="c-description" placeholder="Brief course description…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Level</label>
+          <select id="c-level">
+            <option value="All Levels">All Levels</option>
+            <option value="Beginner">Beginner</option>
+            <option value="Intermediate">Intermediate</option>
+            <option value="Advanced">Advanced</option>
+            <option value="Beginner–Intermediate">Beginner–Intermediate</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Banner #</label>
+          <input type="number" id="c-banner" min="1" max="6" value="1" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Total Lessons</label>
+          <input type="number" id="c-lessons" min="0" value="0" />
+        </div>
+        <div class="form-group">
+          <label>Total Hours</label>
+          <input type="number" id="c-hours" min="0" step="0.5" value="0" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="c-free" onchange="togglePriceField()" style="width:auto;margin-right:.5rem" />
+          Free course (no payment required)
+        </label>
+      </div>
+      <div class="form-group" id="priceField">
+        <label>Price (USD) *</label>
+        <input type="number" id="c-price" min="0.01" step="0.01" placeholder="e.g. 29.99" />
+      </div>
+      <div class="form-group">
+        <label>Tags (comma-separated)</label>
+        <input type="text" id="c-tags" placeholder="Math, Reading, Strategy" />
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" id="c-published" checked style="width:auto;margin-right:.5rem" />
+          Published (visible to students)
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveBtn">Save Course</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+<script>
+  const { user } = requireAdminAuth();
+  renderAdminBadge(user);
+
+  let courses   = [];
+  let editingId = null;
+
+  async function loadCourses() {
+    try {
+      const d = await adminFetch('/courses');
+      courses  = d.courses;
+      renderCourses();
+    } catch (err) {
+      document.getElementById('coursesGrid').innerHTML =
+        `<div class="empty-state" style="color:var(--red)">${err.message}</div>`;
+    }
+  }
+
+  function renderCourses() {
+    const grid = document.getElementById('coursesGrid');
+    if (!courses.length) {
+      grid.innerHTML = '<div class="empty-state"><div class="icon">📚</div>No courses yet. Create one!</div>';
+      return;
+    }
+    grid.innerHTML = courses.map(c => `
+      <div class="course-card">
+        <h3>${escHtml(c.title)}</h3>
+        <div class="meta">
+          <span>📘 ${c.level}</span>
+          <span>🎬 ${c.total_lessons} lessons</span>
+          <span>⏱ ${c.total_hours}h</span>
+          <span>👤 ${c.enrolled_count} enrolled</span>
+        </div>
+        <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:.75rem">${escHtml(c.description || '')}</p>
+        <div class="course-card-footer">
+          <div>
+            ${c.is_free
+              ? '<span class="free-tag">FREE</span>'
+              : `<span class="price-tag">${formatCurrency(c.price)}</span>`}
+          </div>
+          <div style="display:flex;gap:.5rem">
+            <button class="btn btn-ghost btn-sm" onclick="openCourseModal('${c.id}')">✏️ Edit</button>
+            <button class="btn btn-danger btn-sm"  onclick="deleteCourse('${c.id}', '${escHtml(c.title)}')">🗑</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openCourseModal(id) {
+    editingId = id || null;
+    const modal = document.getElementById('courseModal');
+    document.getElementById('modalTitle').textContent = id ? 'Edit Course' : 'New Course';
+    document.getElementById('modalAlert').classList.add('hidden');
+
+    if (id) {
+      const c = courses.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('c-title').value       = c.title;
+      document.getElementById('c-description').value = c.description || '';
+      document.getElementById('c-level').value       = c.level;
+      document.getElementById('c-banner').value      = c.banner_index;
+      document.getElementById('c-lessons').value     = c.total_lessons;
+      document.getElementById('c-hours').value       = c.total_hours;
+      document.getElementById('c-free').checked      = !!c.is_free;
+      document.getElementById('c-price').value       = c.price;
+      document.getElementById('c-tags').value        = (Array.isArray(c.tags) ? c.tags : []).join(', ');
+      document.getElementById('c-published').checked = !c.hasOwnProperty('is_published') || !!c.is_published;
+      togglePriceField();
+    } else {
+      document.getElementById('courseForm').reset();
+      document.getElementById('c-banner').value   = 1;
+      document.getElementById('c-published').checked = true;
+      togglePriceField();
+    }
+
+    modal.classList.remove('hidden');
+  }
+
+  function closeModal() {
+    document.getElementById('courseModal').classList.add('hidden');
+    editingId = null;
+  }
+
+  function togglePriceField() {
+    const isFree = document.getElementById('c-free').checked;
+    document.getElementById('priceField').style.display = isFree ? 'none' : 'block';
+  }
+
+  document.getElementById('courseForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn   = document.getElementById('saveBtn');
+    const alert = document.getElementById('modalAlert');
+    alert.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    const isFree = document.getElementById('c-free').checked;
+    const payload = {
+      title:        document.getElementById('c-title').value.trim(),
+      description:  document.getElementById('c-description').value.trim(),
+      level:        document.getElementById('c-level').value,
+      banner_index: Number(document.getElementById('c-banner').value),
+      total_lessons:Number(document.getElementById('c-lessons').value),
+      total_hours:  Number(document.getElementById('c-hours').value),
+      is_free:      isFree,
+      price:        isFree ? 0 : Number(document.getElementById('c-price').value),
+      tags:         document.getElementById('c-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+      is_published: document.getElementById('c-published').checked,
+    };
+
+    try {
+      if (editingId) {
+        await adminFetch(`/courses/${editingId}`, { method: 'PUT', body: JSON.stringify(payload) });
+        showToast('Course updated!');
+      } else {
+        await adminFetch('/courses', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Course created!');
+      }
+      closeModal();
+      loadCourses();
+    } catch (err) {
+      alert.textContent = err.message;
+      alert.classList.remove('hidden');
+    } finally {
+      btn.disabled    = false;
+      btn.textContent = 'Save Course';
+    }
+  });
+
+  async function deleteCourse(id, title) {
+    if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    try {
+      await adminFetch(`/courses/${id}`, { method: 'DELETE' });
+      showToast('Course deleted.');
+      loadCourses();
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  loadCourses();
+</script>
+</body>
+</html>

@@ -1,23 +1,13 @@
-/* ── AUTH.JS ──
-   Email / password sign-up and login using localStorage.
-   ──────────────────────────────────────────────────────── */
-
-const AUTH_KEY = 'sat_user';
-
-/* ── HELPERS ── */
-function setUser(user) {
-  localStorage.setItem(AUTH_KEY, JSON.stringify(user));
-}
+/* ── AUTH.JS — API-based auth (backend required) ── */
 
 function getUser() {
-  try {
-    return JSON.parse(localStorage.getItem(AUTH_KEY));
-  } catch { return null; }
+  try { return JSON.parse(localStorage.getItem('sat_user')); } catch { return null; }
 }
 
-function signOut() {
-  localStorage.removeItem(AUTH_KEY);
-  localStorage.removeItem('sat_enrolled_courses');
+async function signOut() {
+  try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch {}
+  localStorage.removeItem('sat_token');
+  localStorage.removeItem('sat_user');
   window.location.href = 'index.html';
 }
 
@@ -25,9 +15,9 @@ function signOut() {
 function updateAuthUI() {
   const user = getUser();
   const authButtons = document.getElementById('authButtons');
-  const userMenu = document.getElementById('userMenu');
-  const userAvatar = document.getElementById('userAvatar');
-  const userNameEl = document.getElementById('userName');
+  const userMenu    = document.getElementById('userMenu');
+  const userNameEl  = document.getElementById('userName');
+  const userAvatar  = document.getElementById('userAvatar');
 
   if (!authButtons && !userMenu) return;
 
@@ -35,116 +25,96 @@ function updateAuthUI() {
     if (authButtons) authButtons.classList.add('hidden');
     if (userMenu) {
       userMenu.classList.remove('hidden');
-      if (userAvatar && user.photoURL) {
-        userAvatar.src = user.photoURL;
-        userAvatar.style.display = 'block';
-      } else if (userAvatar) {
-        userAvatar.style.display = 'none';
-      }
-      if (userNameEl) userNameEl.textContent = user.displayName || user.email;
+      if (userAvatar) userAvatar.style.display = 'none';
+      if (userNameEl) userNameEl.textContent = user.name || user.email;
     }
-
-    // Show comment forms, hide guest prompts
     document.querySelectorAll('.guest-prompt').forEach(el => el.classList.add('hidden'));
     document.querySelectorAll('.comment-form').forEach(el => el.classList.remove('hidden'));
-
-    // Set commenter avatar initials
-    const initials = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
-    document.querySelectorAll('.commenter-avatar').forEach(el => {
-      el.textContent = initials;
-    });
+    const initials = (user.name || user.email || 'U').charAt(0).toUpperCase();
+    document.querySelectorAll('.commenter-avatar').forEach(el => { el.textContent = initials; });
   } else {
     if (authButtons) authButtons.classList.remove('hidden');
-    if (userMenu) userMenu.classList.add('hidden');
+    if (userMenu)    userMenu.classList.add('hidden');
   }
 }
 
 /* ── TAB SWITCHER (login page) ── */
 function switchTab(tab) {
-  const loginForm = document.getElementById('loginForm');
+  const loginForm  = document.getElementById('loginForm');
   const signupForm = document.getElementById('signupForm');
-  const loginTab = document.getElementById('loginTab');
-  const signupTab = document.getElementById('signupTab');
+  const loginTab   = document.getElementById('loginTab');
+  const signupTab  = document.getElementById('signupTab');
   if (!loginForm) return;
   if (tab === 'login') {
-    loginForm.classList.remove('hidden');
-    signupForm.classList.add('hidden');
-    loginTab.classList.add('active');
-    signupTab.classList.remove('active');
+    loginForm.classList.remove('hidden'); signupForm.classList.add('hidden');
+    loginTab.classList.add('active');     signupTab.classList.remove('active');
   } else {
-    loginForm.classList.add('hidden');
-    signupForm.classList.remove('hidden');
-    loginTab.classList.remove('active');
-    signupTab.classList.add('active');
+    loginForm.classList.add('hidden');    signupForm.classList.remove('hidden');
+    loginTab.classList.remove('active'); signupTab.classList.add('active');
   }
 }
 
 /* ── EMAIL LOGIN ── */
-function handleEmailLogin(e) {
+async function handleEmailLogin(e) {
   e.preventDefault();
-  const email = document.getElementById('loginEmail').value.trim();
+  const email    = document.getElementById('loginEmail').value.trim();
   const password = document.getElementById('loginPassword').value;
+  if (!email || !password) { showAuthMessage('Please fill in all fields.', 'error'); return; }
 
-  if (!email || !password) {
-    showAuthMessage('Please fill in all fields.', 'error'); return;
-  }
+  const btn = e.target.querySelector('button[type=submit]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
 
-  // Check if account exists in localStorage (demo)
-  const accounts = JSON.parse(localStorage.getItem('sat_accounts') || '{}');
-  if (accounts[email] && accounts[email].password === hashSimple(password)) {
-    const user = { uid: accounts[email].uid, email, displayName: accounts[email].name, photoURL: null, provider: 'email' };
-    setUser(user);
-    showAuthMessage('Welcome back, ' + (accounts[email].name || email) + '!', 'success');
-    setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
-  } else if (accounts[email]) {
-    showAuthMessage('Incorrect password. Please try again.', 'error');
-  } else {
-    showAuthMessage('No account found. Please sign up first.', 'error');
+  try {
+    const data = await (await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ email, password }),
+    })).json().then(d => { if (!d.token) throw new Error(d.error || 'Login failed.'); return d; });
+
+    localStorage.setItem('sat_token', data.token);
+    localStorage.setItem('sat_user',  JSON.stringify(data.user));
+    showAuthMessage('Welcome back, ' + (data.user.name || email) + '!', 'success');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+  } catch (err) {
+    showAuthMessage(err.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Log In'; }
   }
 }
 
 /* ── EMAIL SIGN UP ── */
-function handleEmailSignup(e) {
+async function handleEmailSignup(e) {
   e.preventDefault();
-  const name = document.getElementById('signupName').value.trim();
-  const email = document.getElementById('signupEmail').value.trim();
+  const name     = document.getElementById('signupName').value.trim();
+  const email    = document.getElementById('signupEmail').value.trim();
   const password = document.getElementById('signupPassword').value;
-  const confirm = document.getElementById('signupPasswordConfirm').value;
+  const confirm  = document.getElementById('signupPasswordConfirm').value;
 
-  if (!name || !email || !password) {
-    showAuthMessage('Please fill in all fields.', 'error'); return;
-  }
-  if (password !== confirm) {
-    showAuthMessage('Passwords do not match.', 'error'); return;
-  }
-  if (password.length < 8) {
-    showAuthMessage('Password must be at least 8 characters.', 'error'); return;
-  }
+  if (!name || !email || !password) { showAuthMessage('Please fill in all fields.', 'error'); return; }
+  if (password !== confirm)          { showAuthMessage('Passwords do not match.', 'error');    return; }
+  if (password.length < 8)           { showAuthMessage('Password must be at least 8 characters.', 'error'); return; }
 
-  const accounts = JSON.parse(localStorage.getItem('sat_accounts') || '{}');
-  if (accounts[email]) {
-    showAuthMessage('An account with this email already exists.', 'error'); return;
+  const btn = e.target.querySelector('button[type=submit]');
+  if (btn) { btn.disabled = true; btn.textContent = 'Creating account…'; }
+
+  try {
+    const res  = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ name, email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Registration failed.');
+
+    localStorage.setItem('sat_token', data.token);
+    localStorage.setItem('sat_user',  JSON.stringify(data.user));
+    showAuthMessage('Account created! Welcome, ' + name + '!', 'success');
+    setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+  } catch (err) {
+    showAuthMessage(err.message, 'error');
+    if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
   }
-
-  const uid = 'user-' + Date.now();
-  accounts[email] = { uid, name, password: hashSimple(password) };
-  localStorage.setItem('sat_accounts', JSON.stringify(accounts));
-
-  const user = { uid, email, displayName: name, photoURL: null, provider: 'email' };
-  setUser(user);
-  showAuthMessage('Account created! Welcome, ' + name + '!', 'success');
-  setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
-}
-
-/* ── SIMPLE HASH (demo only, NOT for production) ── */
-function hashSimple(str) {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const chr = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + chr;
-    hash |= 0;
-  }
-  return hash.toString(16);
 }
 
 /* ── SHOW AUTH MESSAGE ── */
@@ -173,7 +143,7 @@ function togglePassword(id) {
 
 /* ── REDIRECT PROTECTED PAGES ── */
 function requireAuth() {
-  if (!getUser()) {
+  if (!localStorage.getItem('sat_token') || !getUser()) {
     window.location.href = 'login.html';
   }
 }

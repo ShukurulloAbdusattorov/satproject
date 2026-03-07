@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pay & Join Course — SAT Prep Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<style>
+  .pay-wrapper {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+  .pay-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    width: min(520px, 100%);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  .pay-course-banner {
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: #fff;
+  }
+  .pay-course-banner h2  { font-size: 1.3rem; font-weight: 700; margin-bottom: .4rem; }
+  .pay-course-banner .meta { font-size: .875rem; opacity: .85; }
+  .pay-body   { padding: 2rem; }
+  .price-line { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; padding-bottom:1.5rem; border-bottom:1px solid var(--border-color); }
+  .price-line .label { font-size:.9rem; color:var(--text-secondary); }
+  .price-line .amount { font-size:2rem; font-weight:800; color:var(--primary-color); }
+
+  /* Demo card form */
+  .card-form { display:flex; flex-direction:column; gap:1rem; }
+  .card-field { display:flex; flex-direction:column; gap:.4rem; }
+  .card-field label { font-size:.8rem; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.05em; }
+  .card-field input {
+    background: var(--input-bg, rgba(255,255,255,.05));
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    color: var(--text-primary, #fff);
+    padding: .75rem 1rem;
+    font-size: 1rem;
+    font-family: 'Courier New', monospace;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .card-field input:focus { border-color: var(--primary-color); }
+  .card-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .pay-btn {
+    margin-top: .5rem;
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+  }
+  .pay-btn:hover:not(:disabled) { opacity:.9; transform:translateY(-1px); }
+  .pay-btn:disabled { opacity:.5; cursor:not-allowed; }
+  .lock-icon { font-size:.85rem; margin-right:.4rem; }
+  .pay-error { background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.3); border-radius:10px; color:#ef4444; padding:.75rem 1rem; font-size:.875rem; margin-top:1rem; display:none; }
+  .pay-success { text-align:center; padding:2rem; display:none; }
+  .pay-success .icon { font-size:4rem; margin-bottom:1rem; }
+  .pay-success h2 { margin-bottom:.75rem; }
+  .pay-success p  { color:var(--text-secondary); margin-bottom:1.5rem; }
+  .demo-notice {
+    background: rgba(108,99,255,.1);
+    border: 1px solid rgba(108,99,255,.3);
+    border-radius: 10px;
+    padding: .75rem 1rem;
+    font-size: .8rem;
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+  }
+</style>
+</head>
+<body>
+
+<!-- Minimal nav -->
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="/" class="logo">SAT<span>Prep</span></a>
+    <div class="nav-actions">
+      <button class="theme-toggle" onclick="toggleTheme()" id="themeBtn" title="Toggle theme">🌙</button>
+    </div>
+  </div>
+</nav>
+
+<div class="pay-wrapper">
+  <div class="pay-card">
+
+    <!-- Course info banner -->
+    <div class="pay-course-banner" id="courseBanner">
+      <p class="meta">Loading…</p>
+      <h2 id="courseTitle">—</h2>
+      <div class="meta" id="courseMeta"></div>
+    </div>
+
+    <div class="pay-body">
+
+      <!-- Success state -->
+      <div class="pay-success" id="successState">
+        <div class="icon">🎉</div>
+        <h2>Payment Sent!</h2>
+        <p>Your request is now pending admin approval. You'll get a notification once approved.</p>
+        <a href="courses.html" class="btn btn-primary">Back to Courses</a>
+      </div>
+
+      <!-- Payment form -->
+      <div id="paymentForm">
+        <div class="price-line">
+          <span class="label">Amount due</span>
+          <span class="amount" id="amountDisplay">—</span>
+        </div>
+
+        <div class="demo-notice" id="demoNotice" style="display:none">
+          🔒 <strong>Demo mode</strong> — No real charge. Enter any test card details to simulate payment.
+          <br>Test card: <code>4242 4242 4242 4242</code>
+        </div>
+
+        <!-- Card entry form -->
+        <div class="card-form">
+          <div class="card-field">
+            <label>Cardholder Name</label>
+            <input type="text" id="cardName" placeholder="Full Name" autocomplete="cc-name" />
+          </div>
+          <div class="card-field">
+            <label>Card Number</label>
+            <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19"
+              autocomplete="cc-number" oninput="formatCardNumber(this)" />
+          </div>
+          <div class="card-row">
+            <div class="card-field">
+              <label>Expiry</label>
+              <input type="text" id="cardExpiry" placeholder="MM / YY" maxlength="7"
+                autocomplete="cc-exp" oninput="formatExpiry(this)" />
+            </div>
+            <div class="card-field">
+              <label>CVC</label>
+              <input type="text" id="cardCvc" placeholder="CVC" maxlength="4"
+                autocomplete="cc-csc" oninput="this.value=this.value.replace(/\D/g,'')" />
+            </div>
+          </div>
+        </div>
+
+        <div class="pay-error" id="payError"></div>
+
+        <button class="pay-btn" id="payBtn" onclick="submitPayment()">
+          <span class="lock-icon">🔒</span> Pay &amp; Request to Join
+        </button>
+
+        <p style="text-align:center;margin-top:1rem;font-size:.8rem;color:var(--text-secondary)">
+          <a href="courses.html" style="color:var(--primary-color)">← Cancel and go back</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/theme.js"></script>
+<script>
+  let courseId, courseData, isDemoMode;
+
+  function getQueryParam(name) {
+    return new URLSearchParams(location.search).get(name);
+  }
+
+  function formatCardNumber(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 16);
+    input.value = v.replace(/(.{4})/g, '$1 ').trim();
+  }
+
+  function formatExpiry(input) {
+    let v = input.value.replace(/\D/g, '').slice(0, 4);
+    if (v.length > 2) v = v.slice(0,2) + ' / ' + v.slice(2);
+    input.value = v;
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('payError');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideError() {
+    document.getElementById('payError').style.display = 'none';
+  }
+
+  async function initPage() {
+    courseId = getQueryParam('course');
+    if (!courseId) { location.href = '/courses.html'; return; }
+    if (!requireAuth()) return;
+
+    try {
+      const d = await api.get(`/courses/${courseId}`);
+      courseData = d.course;
+      document.getElementById('courseTitle').textContent = courseData.title;
+      document.getElementById('courseMeta').textContent  = `📘 ${courseData.level} · 🎬 ${courseData.total_lessons} lessons · ⏱ ${courseData.total_hours}h`;
+
+      if (courseData.is_free) { location.href = '/courses.html'; return; }
+
+      document.getElementById('amountDisplay').textContent =
+        new Intl.NumberFormat('en-US', { style:'currency', currency: courseData.currency || 'USD' }).format(courseData.price);
+
+      // Create payment intent
+      const pi = await api.post('/payments/create-intent', { course_id: courseId });
+      isDemoMode = !!pi.demo_mode;
+      if (isDemoMode) {
+        document.getElementById('demoNotice').style.display = 'block';
+      }
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
+  async function submitPayment() {
+    hideError();
+    const btn = document.getElementById('payBtn');
+    const cardName   = document.getElementById('cardName').value.trim();
+    const cardNumber = document.getElementById('cardNumber').value.replace(/\s/g,'');
+    const cardExpiry = document.getElementById('cardExpiry').value;
+    const cardCvc    = document.getElementById('cardCvc').value;
+
+    if (!cardName || !cardNumber || !cardExpiry || !cardCvc) {
+      showError('Please fill in all card details.'); return;
+    }
+    if (cardNumber.length < 13) { showError('Invalid card number.'); return; }
+
+    btn.disabled    = true;
+    btn.textContent = '⏳ Processing…';
+
+    try {
+      const last4 = cardNumber.slice(-4);
+      const brand = cardNumber.startsWith('4') ? 'Visa'
+                  : cardNumber.startsWith('5') ? 'Mastercard'
+                  : cardNumber.startsWith('3') ? 'Amex' : 'card';
+
+      // In demo mode we just call confirm directly (no real Stripe)
+      await api.post('/payments/confirm', {
+        course_id:          courseId,
+        payment_intent_id:  null,
+        demo_card_last4:    last4,
+        demo_card_brand:    brand,
+      });
+
+      document.getElementById('paymentForm').style.display = 'none';
+      document.getElementById('successState').style.display = 'block';
+    } catch (err) {
+      showError(err.message);
+      btn.disabled    = false;
+      btn.innerHTML   = '<span class="lock-icon">🔒</span> Pay & Request to Join';
+    }
+  }
+
+  initPage();
+</script>
+</body>
+</html>
