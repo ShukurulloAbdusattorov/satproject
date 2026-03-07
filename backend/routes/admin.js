@@ -47,27 +47,32 @@ router.get('/stats', async (req, res, next) => {
 router.get('/users', async (req, res, next) => {
   try {
     const { search = '', page = 1, limit = 30 } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
+    const numLimit = parseInt(limit, 10) || 30;
+    const numPage = parseInt(page, 10) || 1;
+    const offset = (numPage - 1) * numLimit;
     const like = `%${search}%`;
 
     const [users, total] = await Promise.all([
       db.all(`
-        SELECT u.id, u.name, u.email, u.is_active, u.created_at, u.last_login,
-               COUNT(DISTINCT e.id) as enrolled_courses
-        FROM users u
-        LEFT JOIN enrollments e ON e.user_id = u.id AND e.status = 'approved'
-        WHERE u.role = 'student' AND (LOWER(u.name) LIKE LOWER($1) OR LOWER(u.email) LIKE LOWER($2))
-        GROUP BY u.id
-        ORDER BY u.created_at DESC
-        LIMIT $3 OFFSET $4
-      `, [like, like, Number(limit), offset]),
+        SELECT id, name, email, is_active, created_at, last_login
+        FROM users
+        WHERE role = 'student' AND (LOWER(name) LIKE LOWER($1) OR LOWER(email) LIKE LOWER($2))
+        ORDER BY created_at DESC
+        LIMIT ${numLimit} OFFSET ${offset}
+      `, [like, like]),
       db.get(`
         SELECT COUNT(*) as c FROM users
         WHERE role='student' AND (LOWER(name) LIKE LOWER($1) OR LOWER(email) LIKE LOWER($2))
       `, [like, like]),
     ]);
 
-    res.json({ users, total: parseInt(total.c), page: Number(page), limit: Number(limit) });
+    // Fetch enrollment counts separately (pg-mem doesn't handle COUNT+LEFT JOIN+GROUP BY well)
+    for (const u of users) {
+      const row = await db.get(`SELECT COUNT(*) as c FROM enrollments WHERE user_id=$1 AND status='approved'`, [u.id]);
+      u.enrolled_courses = parseInt(row.c);
+    }
+
+    res.json({ users, total: parseInt(total.c), page: numPage, limit: numLimit });
   } catch (e) { next(e); }
 });
 
@@ -85,7 +90,9 @@ router.patch('/users/:id/toggle', async (req, res, next) => {
 router.get('/enrollments', async (req, res, next) => {
   try {
     const { status = 'all', page = 1, limit = 20 } = req.query;
-    const offset = (Number(page) - 1) * Number(limit);
+    const numLimit = parseInt(limit, 10) || 20;
+    const numPage = parseInt(page, 10) || 1;
+    const offset = (numPage - 1) * numLimit;
 
     const validStatuses = ['pending', 'approved', 'rejected'];
     const filterStatus = validStatuses.includes(status) ? status : null;
@@ -104,8 +111,8 @@ router.get('/enrollments', async (req, res, next) => {
           LEFT JOIN payments p ON p.id = e.payment_id
           WHERE e.status = $1
           ORDER BY e.requested_at DESC
-          LIMIT $2 OFFSET $3
-        `, [filterStatus, Number(limit), offset]),
+          LIMIT ${numLimit} OFFSET ${offset}
+        `, [filterStatus]),
         db.get(`SELECT COUNT(*) as c FROM enrollments WHERE status=$1`, [filterStatus]),
       ]);
     } else {
@@ -120,8 +127,8 @@ router.get('/enrollments', async (req, res, next) => {
           JOIN courses c ON c.id = e.course_id
           LEFT JOIN payments p ON p.id = e.payment_id
           ORDER BY e.requested_at DESC
-          LIMIT $1 OFFSET $2
-        `, [Number(limit), offset]),
+          LIMIT ${numLimit} OFFSET ${offset}
+        `, []),
         db.get(`SELECT COUNT(*) as c FROM enrollments`),
       ]);
     }
